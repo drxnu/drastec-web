@@ -390,6 +390,23 @@ html[data-theme="dark"] .catnav button.on .ic{background:var(--blue)}
   .pa .marcas{gap:16px}.pa .marcas span{display:none}
   .pa .gam .pc{max-width:32%}.pa .ofi .lap{max-width:47%}.pa .gam .lap{max-width:62%}.pa .ofi .pc{max-width:50%}
 }
+
+/* Anuncio 1 (portada B): slogan con la letra del logo */
+.slide.pbs .sh{font-family:"Saira",var(--sans);font-weight:900;font-style:italic;text-transform:uppercase;font-size:clamp(32px,3.8vw,60px)!important;line-height:.92;letter-spacing:-.01em}
+.slide.pbs .sh em{display:block;color:var(--sem)}
+.slide.pbs p{color:#C9D3E3}
+.slide.pbs .hero-art{align-self:stretch;position:relative;min-height:300px}
+.pbart{position:absolute;inset:-40px -40px -56px 0}
+.pbart::before{content:"";position:absolute;inset:0 -10% 0 22%;background:#2563EB;transform:skewX(-12deg);transform-origin:bottom}
+.pbart::after{content:"";position:absolute;inset:0 auto 0 10%;width:5%;background:#2563EB;opacity:.55;transform:skewX(-12deg)}
+.pbart img{position:absolute;bottom:0;right:6%;height:94%;width:auto;max-width:90%;object-fit:contain;filter:drop-shadow(-18px 26px 30px rgba(0,0,0,.45))}
+.pbart img.lap{right:auto;left:4%;height:auto;width:60%;bottom:4%}
+@media (max-width:560px){
+  .slide.pbs .sh{font-size:24px!important}
+  .slide.pbs .hero-art{min-height:0}
+  .pbart{inset:-20px -20px -56px 0}
+  .pbart img{height:80%}.pbart img.lap{width:70%}
+}
 /* Opción B: portada con la letra del logo (Saira) */
 .pb{position:relative;overflow:hidden;border-radius:16px;background:#0B0B0F;color:#fff;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);min-height:min(calc(100svh - var(--chrome,110px) - 28px),640px);margin-bottom:14px}
 .pb .txt{position:relative;z-index:2;padding:clamp(28px,4vw,64px);display:flex;flex-direction:column;justify-content:center}
@@ -405,7 +422,7 @@ html[data-theme="dark"] .catnav button.on .ic{background:var(--blue)}
 .pb .art img{position:absolute;bottom:0;right:6%;height:92%;width:auto;max-width:90%;object-fit:contain;filter:drop-shadow(-18px 26px 30px rgba(0,0,0,.45))}
 .pb .art img.lap{right:auto;left:2%;height:auto;width:62%;bottom:3%}
 html[data-theme="dark"] .pb{border:1px solid var(--line)}
-.pbpaths{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.pbpaths{margin-top:14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:14px}
 .pbpaths a{position:relative;display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--fg);text-decoration:none;transition:border-color .15s,transform 160ms var(--ease-out)}
 .pbpaths b{font-family:"Saira",var(--sans);font-weight:900;font-style:italic;text-transform:uppercase;font-size:20px;letter-spacing:.01em;display:block;line-height:1}
 .pbpaths small{display:block;color:var(--muted);font-size:13px;margin-top:4px}
@@ -767,24 +784,12 @@ function viewHome(){
       <img class="lap" src="img/hero/gamer-laptop.webp" alt="Laptop gamer ASUS ROG Strix G16">
     </div>
   </div>
-</section>`:PORTADA==="b"?`<section class="pb" aria-label="DrasTec">
-    <div class="txt">
-      <h1>Equipos que rinden.<span>Soporte que responde.</span></h1>
-      <p>Laptops, PCs armadas y componentes originales con garantía local, envío a todo el Perú y técnicos propios en Lima.</p>
-      <div class="ctas"><a class="btn" href="#catalogo">Ver catálogo</a><a class="btn ghost" href="#catalogo" data-cat="Procesadores">Armar mi PC</a></div>
-    </div>
-    <div class="art" aria-hidden="true"><img src="img/hero/gamer-pc.webp" alt=""><img class="lap" src="img/hero/oficina-laptop.webp" alt=""></div>
-  </section>
-  <nav class="pbpaths" aria-label="¿Qué buscas?">
-    <a href="#catalogo" data-cat="Laptops"><img src="img/hero/oficina-pc.webp" alt=""><span><b>Oficina</b><small>Laptops y PCs para trabajar</small></span><span class="go" aria-hidden="true">→</span></a>
-    <a href="#catalogo" data-cat="Procesadores"><img src="img/hero/gamer-laptop.webp" alt=""><span><b>Gaming</b><small>PCs a medida y laptops gamer</small></span><span class="go" aria-hidden="true">→</span></a>
-    <a href="#soporte"><img src="img/hero/oficina-laptop.webp" alt=""><span><b>Soporte técnico</b><small>Diagnóstico, mantenimiento y upgrades</small></span><span class="go" aria-hidden="true">→</span></a>
-  </nav>`:""}
+</section>`:""}
   ${PORTADA==="a"?"":`<section class="slider" id="slider" aria-roledescription="carrusel" aria-label="Anuncios">
     ${SLIDES.map((s,i)=>`<div class="hero slide ${s.cls||""} ${i===0?"on":""}" style="--sbg:${s.bg};--sacc:${s.acc};--saccfg:${s.accfg};--sem:${s.em||s.acc}" aria-hidden="${i!==0}">
       <div>
-        <div class="eyebrow">${s.eye}</div>
-        <${PORTADA==="b"?"h2":"h1"} class="sh" style="margin-top:10px">${s.h}</${PORTADA==="b"?"h2":"h1"}>
+        ${s.eye?`<div class="eyebrow">${s.eye}</div>`:""}
+        <${PORTADA==="b"&&!s.h1?"h2":"h1"} class="sh" style="margin-top:10px">${s.h}</${PORTADA==="b"&&!s.h1?"h2":"h1"}>
         <p>${s.p}</p>
         ${s.price?`<div class="sprice">${s.price}</div>`:""}
         <div class="ctas">${s.ctas}</div>
@@ -795,6 +800,11 @@ function viewHome(){
     <button class="sarrow next" data-s="1" aria-label="Anuncio siguiente">›</button>
     <div class="sdots">${SLIDES.map((s,i)=>`<button data-dot="${i}" class="${i===0?"on":""}" aria-label="Ver anuncio ${i+1}"></button>`).join("")}</div>
   </section>`}
+  ${PORTADA==="b"?`<nav class="pbpaths" aria-label="¿Qué buscas?">
+    <a href="#catalogo" data-cat="Laptops"><img src="img/hero/oficina-pc.webp" alt=""><span><b>Oficina</b><small>Laptops y PCs para trabajar</small></span><span class="go" aria-hidden="true">→</span></a>
+    <a href="#catalogo" data-cat="Procesadores"><img src="img/hero/gamer-laptop.webp" alt=""><span><b>Gaming</b><small>PCs a medida y laptops gamer</small></span><span class="go" aria-hidden="true">→</span></a>
+    <a href="#soporte"><img src="img/hero/oficina-laptop.webp" alt=""><span><b>Soporte técnico</b><small>Diagnóstico, mantenimiento y upgrades</small></span><span class="go" aria-hidden="true">→</span></a>
+  </nav>`:""}
   <nav class="catstrip" aria-label="Categorías">${[["Laptops","Laptops"],["PCs y equipos","Computadoras"],["Procesadores","Procesadores"],["Placas madre","Placas madre"],["Memorias RAM","Memorias RAM"],["Almacenamiento","Discos sólidos SSD"],["Monitores","Monitores"]].map(([c,l])=>`<a href="#catalogo" data-cat="${c}"><span class="ic">${catIcon(c)}</span>${l}</a>`).join("")}</nav>
   <div class="trust">
     <div><strong>Garantía local</strong><span>12 meses en laptops, atención en Lima</span></div>
@@ -1233,6 +1243,7 @@ const SLIDES=[
  {eye:"Para tu oficina · Dell",h:"Dell Inspiron 15, <em>lista para trabajar</em>",p:"Core i5, 8 GB RAM, SSD 512 GB y pantalla 15.6\" a 120 Hz. Con Windows 11, garantía local y configuración inicial incluida.",price:"S/ 2,449.00",bg:"linear-gradient(115deg,#00447C 35%,#007DB8)",acc:"#FFFFFF",accfg:"#007DB8",em:"#9FDBF7",ctas:`<a class="btn orange" href="#producto-lp-10">Ver Dell Inspiron</a><a class="btn ghost" href="#catalogo" data-brand="Dell">Más Dell</a>`,art:()=>`<div style="display:grid;place-items:center">${art(byId("lp-10"),300)}</div>`},
  {eye:"Venta y soporte técnico · Lima",h:"Tu equipo listo para trabajar, <em>y quien lo arregle</em> si algo falla.",p:"Laptops y accesorios originales con garantía en Perú. Pagas por transferencia o Yape y confirmamos tu pedido por WhatsApp.",bg:"var(--hero)",acc:"var(--orange)",accfg:"var(--accfg)",ctas:`<a class="btn orange" href="#catalogo">Ver laptops</a><a class="btn ghost" href="#soporte">Necesito soporte técnico</a>`,art:()=>`<div class="terminal"><span class="k">$</span> drastec diagnostico --equipo laptop<br>› Batería ........ <span class="g">OK 92%</span><br>› SSD 512GB ...... <span class="g">OK</span><br>› CPU ............ <span class="k">78 °C · limpieza</span><br>› Garantía ....... <span class="g">vigente</span></div>`},
 ];
+if(PORTADA==="b") SLIDES.unshift({cls:"pbs",h1:true,eye:"",h:"Equipos que rinden.<em>Soporte que responde.</em>",p:"Laptops, PCs armadas y componentes originales con garantía local, envío a todo el Perú y técnicos propios en Lima.",bg:"#0B0B0F",acc:"#2563EB",accfg:"#FFFFFF",em:"#3B82F6",ctas:`<a class="btn orange" href="#catalogo">Ver catálogo</a><a class="btn ghost" href="#catalogo" data-cat="Procesadores">Armar mi PC</a>`,art:()=>`<div class="pbart" aria-hidden="true"><img src="img/hero/gamer-pc.webp" alt=""><img class="lap" src="img/hero/oficina-laptop.webp" alt=""></div>`,dur:7000});
 let slideTimer, slideIdx=0;
 function showSlide(i){ const ss=[...document.querySelectorAll(".slide")]; if(!ss.length) return; slideIdx=(i+ss.length)%ss.length; ss.forEach((s,j)=>{s.classList.toggle("on",j===slideIdx); s.setAttribute("aria-hidden",String(j!==slideIdx));}); document.querySelectorAll("[data-dot]").forEach((d,j)=>d.classList.toggle("on",j===slideIdx)); }
 function startSlides(){ clearTimeout(slideTimer); if(matchMedia("(prefers-reduced-motion: reduce)").matches) return; slideTimer=setTimeout(()=>{ showSlide(slideIdx+1); startSlides(); },(SLIDES[slideIdx]&&SLIDES[slideIdx].dur)||6000); }
