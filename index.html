@@ -423,11 +423,11 @@ html[data-theme="dark"] .catnav button.on .ic{background:var(--blue)}
 .pb .art img.lap{right:auto;left:2%;height:auto;width:62%;bottom:3%}
 html[data-theme="dark"] .pb{border:1px solid var(--line)}
 .pbpaths{margin-top:14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:14px}
-.pbpaths a{position:relative;display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--fg);text-decoration:none;transition:border-color .15s,transform 160ms var(--ease-out)}
+.pbpaths a{position:relative;display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:12px;border:1.5px solid #B8C4D6;background:var(--surface);color:var(--fg);text-decoration:none;transition:border-color .15s,transform 160ms var(--ease-out)}
 .pbpaths b{font-family:"Saira",var(--sans);font-weight:900;font-style:italic;text-transform:uppercase;font-size:20px;letter-spacing:.01em;display:block;line-height:1}
 .pbpaths small{display:block;color:var(--muted);font-size:13px;margin-top:4px}
 .pbpaths img{width:64px;height:48px;object-fit:contain;flex:0 0 auto}
-.pbpaths .go{margin-left:auto;color:var(--blue);font-size:20px}
+html[data-theme="dark"] .pbpaths a{border-color:#3A475E}
 @media (hover:hover) and (pointer:fine){.pbpaths a:hover{border-color:var(--blue);transform:translateY(-2px)}}
 @media (max-width:900px){
   .pb{grid-template-columns:1fr;min-height:0}
@@ -801,9 +801,9 @@ function viewHome(){
     <div class="sdots">${SLIDES.map((s,i)=>`<button data-dot="${i}" class="${i===0?"on":""}" aria-label="Ver anuncio ${i+1}"></button>`).join("")}</div>
   </section>`}
   ${PORTADA==="b"?`<nav class="pbpaths" aria-label="¿Qué buscas?">
-    <a href="#catalogo" data-cat="Laptops"><img src="img/hero/oficina-pc.webp" alt=""><span><b>Oficina</b><small>Laptops y PCs para trabajar</small></span><span class="go" aria-hidden="true">→</span></a>
-    <a href="#catalogo" data-cat="Procesadores"><img src="img/hero/gamer-laptop.webp" alt=""><span><b>Gaming</b><small>PCs a medida y laptops gamer</small></span><span class="go" aria-hidden="true">→</span></a>
-    <a href="#soporte"><img src="img/hero/oficina-laptop.webp" alt=""><span><b>Soporte técnico</b><small>Diagnóstico, mantenimiento y upgrades</small></span><span class="go" aria-hidden="true">→</span></a>
+    <a href="#catalogo" data-cat="Laptops"><img src="img/hero/oficina-pc.webp" alt=""><span><b>Oficina</b><small>Laptops y PCs para trabajar</small></span></a>
+    <a href="#catalogo" data-cat="Procesadores"><img src="img/hero/gamer-laptop.webp" alt=""><span><b>Gaming</b><small>PCs a medida y laptops gamer</small></span></a>
+    <a href="#soporte"><img src="img/hero/oficina-laptop.webp" alt=""><span><b>Soporte técnico</b><small>Diagnóstico, mantenimiento y upgrades</small></span></a>
   </nav>`:""}
   <nav class="catstrip" aria-label="Categorías">${[["Laptops","Laptops"],["PCs y equipos","Computadoras"],["Procesadores","Procesadores"],["Placas madre","Placas madre"],["Memorias RAM","Memorias RAM"],["Almacenamiento","Discos sólidos SSD"],["Monitores","Monitores"]].map(([c,l])=>`<a href="#catalogo" data-cat="${c}"><span class="ic">${catIcon(c)}</span>${l}</a>`).join("")}</nav>
   <div class="trust">
