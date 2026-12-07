@@ -27,6 +27,7 @@
   --sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
   --r:10px;
+  --ease-out:cubic-bezier(.23,1,.32,1);
 }
 /* Diseño fijo en fondo blanco (pedido de gioia), también con modo oscuro del dispositivo */
 *{box-sizing:border-box}
@@ -66,7 +67,9 @@ nav.main a:hover,nav.main a.on{color:#0F1B2D;background:#EEF2F8}
 
 main{padding-block:28px 60px;min-height:60vh}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:8px;padding:11px 18px;font-weight:600;cursor:pointer;text-decoration:none;background:var(--blue);color:var(--btnfg)}
-.btn:hover{filter:brightness(1.08)}
+.btn{transition:transform 160ms var(--ease-out),filter .15s}
+@media (hover:hover) and (pointer:fine){.btn:hover{filter:brightness(1.08)}}
+.btn:active:not([disabled]){transform:scale(.97)}
 .btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--fg)}
 .btn.orange{background:var(--orange);color:var(--accfg)}
 .btn.wa{background:#1FA855;color:#fff}
@@ -102,8 +105,12 @@ section.block{margin-top:44px}
 
 /* Productos */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+@media (min-width:901px){.grid.row4{grid-template-columns:repeat(4,minmax(0,1fr))}.pdp .gal,.pdp>.gallery{position:sticky;top:84px;align-self:start}}
+::selection{background:rgba(37,99,235,.22)}
+.price s{white-space:nowrap}
+.card .btn.wa{background:#1FA855;color:#fff}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;cursor:pointer;transition:border-color .15s,transform .15s}
-.card:hover{border-color:var(--blue);transform:translateY(-2px)}
+@media (hover:hover) and (pointer:fine){.card:hover{border-color:var(--blue);transform:translateY(-2px)}}
 .card .img{background:var(--soft);aspect-ratio:4/3;display:grid;place-items:center;position:relative;max-width:100%}
 .card .img .pill{position:absolute;top:10px;left:10px}
 .card .body{padding:14px;display:flex;flex-direction:column;gap:6px;flex:1}
@@ -159,7 +166,7 @@ table.spec td{padding:9px 0 9px 10px;border-bottom:1px solid var(--line);font-fa
 .perks{display:grid;gap:8px;margin-top:18px;font-size:14px}
 .tbtn{display:flex;align-items:center;gap:10px;width:100%;margin-top:14px;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg);font:600 14px var(--sans);text-align:left;cursor:pointer;transition:background .15s,border-color .15s}
 .tbtn:hover{border-color:#16A34A}
-.tbtn .tk{flex:0 0 22px;height:22px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;color:transparent;transition:all .15s}
+.tbtn .tk{flex:0 0 22px;height:22px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;color:transparent;transition:background-color .15s,border-color .15s,color .15s}
 .tbtn[aria-pressed="true"]{background:#DCFCE7;border-color:#16A34A;color:#14532D}
 .tbtn[aria-pressed="true"] .tk{background:#16A34A;border-color:#16A34A;color:#fff}
 html[data-theme="dark"] .tbtn[aria-pressed="true"]{background:rgba(22,163,74,.18);color:#BBF7D0}
@@ -270,13 +277,14 @@ footer a{color:#B9C7DD;text-decoration:none;display:block;padding-block:2px}
 .palopt .sw i{width:18px;height:28px}
 .palopt b{display:block;font-size:13px}.palopt small{display:block;font-size:12px;color:var(--muted)}
 .slider{position:relative;display:grid;border-radius:16px;overflow:hidden}
-.slide{grid-area:1/1;opacity:0;visibility:hidden;transition:opacity .6s ease,visibility .6s;background:var(--sbg,var(--hero));padding-bottom:56px}
+.slide{grid-area:1/1;opacity:0;visibility:hidden;transition:opacity .45s var(--ease-out),visibility .45s;background:var(--sbg,var(--hero));padding-bottom:56px}
 .slide.on{opacity:1;visibility:visible}
 .sprice{font-size:22px;font-weight:800;color:#fff;margin-top:12px;font-variant-numeric:tabular-nums}
 .sarrow{position:absolute;bottom:10px;width:34px;height:34px;z-index:2;border-radius:99px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.25);color:#fff;font-size:24px;line-height:1;cursor:pointer;display:grid;place-items:center}
 .sarrow.prev{right:56px}.sarrow.next{right:14px}
 .sdots{position:absolute;bottom:18px;left:0;right:0;display:flex;justify-content:center;gap:8px}
-.sdots button{width:9px;height:9px;border-radius:99px;border:0;background:rgba(255,255,255,.35);cursor:pointer;padding:0;transition:width .3s}
+.sdots button{width:9px;height:9px;border-radius:99px;border:0;background:rgba(255,255,255,.35);cursor:pointer;padding:0;position:relative;transition:width .25s var(--ease-out),background-color .25s}
+.sdots button::after{content:"";position:absolute;inset:-12px -4px}
 .sdots button.on{width:26px;background:#FFFFFF}
 .slide .eyebrow{color:var(--sacc)}
 .slide h1 em{color:var(--sem)}
@@ -284,7 +292,7 @@ footer a{color:#B9C7DD;text-decoration:none;display:block;padding-block:2px}
 .slide.intel{background:linear-gradient(90deg,rgba(6,6,10,.96) 0%,rgba(6,6,10,.85) 38%,rgba(6,6,10,0) 62%),url(img/fondo-intel.webp) 70% 50%/cover no-repeat,#06060a}
 .slide.amd{background:linear-gradient(90deg,rgba(14,4,2,.92) 0%,rgba(14,4,2,.65) 38%,rgba(14,4,2,0) 60%),url(img/fondo-amd.webp) 50% 50%/cover no-repeat,#1a0805}
 .cpu3d.right .tilt{transform:rotateY(-32deg) rotateX(18deg) rotateZ(4deg)}
-.slide.on .cpu3d.right .tilt{animation:cpuInR 1.1s ease both}
+.slide.on .cpu3d.right .tilt{animation:cpuInR .9s var(--ease-out) both}
 .cpu3d.right img{filter:drop-shadow(24px 30px 30px rgba(0,0,0,.6)) drop-shadow(0 0 30px rgba(255,80,20,.45))}
 @keyframes cpuInR{from{transform:rotateY(-55deg) rotateX(24deg) rotateZ(4deg) translateX(-40px);opacity:.2}to{transform:rotateY(-32deg) rotateX(18deg) rotateZ(4deg);opacity:1}}
 .slide.ssd{background:linear-gradient(90deg,#000 0%,#000 40%,rgba(0,0,0,0) 62%),linear-gradient(115deg,transparent 0 52%,#FFC72C 52% 55.5%,transparent 55.5% 60%,#FFC72C 60% 66%,transparent 66% 71.5%,#FFC72C 71.5% 74%,transparent 74%),#000}
@@ -293,7 +301,7 @@ footer a{color:#B9C7DD;text-decoration:none;display:block;padding-block:2px}
 @media (prefers-reduced-motion:reduce){.slide.on .cpu3d.right .tilt{animation:none}}
 .cpu3d{perspective:1100px;display:grid;place-items:center;padding-block:10px 40px}
 .cpu3d .tilt{transform:rotateY(32deg) rotateX(18deg) rotateZ(-4deg);transform-style:preserve-3d;transition:transform .8s ease}
-.slide.on .cpu3d .tilt{animation:cpuIn 1.1s ease both}
+.slide.on .cpu3d .tilt{animation:cpuIn .9s var(--ease-out) both}
 .cpu3d img{display:block;width:min(240px,60vw);height:auto;border-radius:6px;filter:drop-shadow(-24px 30px 30px rgba(0,0,0,.6)) drop-shadow(0 0 28px rgba(0,199,253,.35));-webkit-box-reflect:below 4px linear-gradient(transparent 62%,rgba(255,255,255,.28))}
 @keyframes cpuIn{from{transform:rotateY(55deg) rotateX(24deg) rotateZ(-4deg) translateX(40px);opacity:.2}to{transform:rotateY(32deg) rotateX(18deg) rotateZ(-4deg);opacity:1}}
 @media (prefers-reduced-motion:reduce){.slide.on .cpu3d .tilt{animation:none}}
@@ -301,7 +309,7 @@ footer a{color:#B9C7DD;text-decoration:none;display:block;padding-block:2px}
 /* Tira de categorías bajo el anuncio */
 .catstrip{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-top:14px}
 .catstrip a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;height:96px;background:var(--surface);border:1px solid var(--line);border-radius:12px;text-decoration:none;color:var(--fg);font-weight:700;font-size:13px;box-shadow:0 2px 8px rgba(15,27,45,.05);transition:border-color .15s,transform .15s}
-.catstrip a:hover{border-color:var(--blue);transform:translateY(-2px)}
+@media (hover:hover) and (pointer:fine){.catstrip a:hover{border-color:var(--blue);transform:translateY(-2px)}}
 .catstrip .ic{width:44px;height:44px;border-radius:50%;background:var(--soft);display:grid;place-items:center;color:var(--navy)}
 .catstrip .ic svg{width:22px;height:22px}
 .catnav{display:flex;overflow-x:auto;gap:10px;margin:0 0 18px;padding-bottom:4px;scrollbar-width:thin}
@@ -347,7 +355,7 @@ html,body{overflow-x:clip}
 .pusd{font-size:.62em;font-weight:500;color:var(--muted)}
 .wabox{position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:31;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
 .wabtn{width:52px;height:52px;border-radius:12px;background:#25D366;border:2px solid #128C7E;display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.18);transition:transform .15s}
-.wabtn:hover{transform:translateY(-2px)}
+@media (hover:hover) and (pointer:fine){.wabtn:hover{transform:translateY(-2px)}}
 .wabtn[aria-expanded="true"]{background:#1DA851}
 .wapop{background:#FFFFFF;color:#0F1B2D;border:2px solid #000;border-radius:12px;padding:14px;width:250px;box-shadow:0 12px 30px rgba(0,0,0,.2);display:grid;gap:10px}
 .wahead b{display:block;font-size:14px}.wahead span{font-size:12px;color:#5A6B82}
@@ -408,6 +416,10 @@ footer .legalline{border-top:1px solid rgba(255,255,255,.12);padding-block:14px!
   .fgroup .t,.fgroup select,.fgroup input[type=range],.fgroup #fmaxv{grid-column:1/-1}
   .cats{grid-template-columns:repeat(2,1fr)}
   .grid{grid-template-columns:1fr 1fr;gap:10px}
+  .card .btn.add{white-space:nowrap;padding-inline:8px;font-size:14px}
+  .pdp .buyrow{display:grid;grid-template-columns:auto 1fr}
+  .pdp .buyrow #pbuy{grid-column:1/-1}
+  .pdp .btn.pwa{display:flex;width:100%}
   .card .body{padding:10px}
   .price{font-size:17px}
   nav.main{order:3;flex-basis:100%}
@@ -579,7 +591,7 @@ function art(p, size=160){
   if(p.cat==="Energía") return `<svg width="${size}" viewBox="0 0 160 110" aria-hidden="true"><rect x="40" y="20" width="80" height="70" rx="8" fill="#0B2545"/><path d="M84 32l-16 26h12l-4 22 18-30H82z" fill="#F97316"/></svg>`;
   return `<svg width="${size}" viewBox="0 0 160 110" aria-hidden="true"><path d="M55 30c0-14 50-14 50 0v48c0 14-50 14-50 0z" fill="#0B2545"/><path d="M80 18v26" stroke="${c2}" stroke-width="3"/><rect x="62" y="56" width="36" height="6" rx="3" fill="${c1}"/></svg>`;
 }
-const usd = n => "$"+(n/FX).toLocaleString("en-US",{maximumFractionDigits:1});
+const usd = n => "$"+(n/FX).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
 const priceHtml = p => p.price==null ? `<span class="tbd">Precio por confirmar</span>` : `${soles(p.price)} <span class="pusd">(${usd(p.price)})</span>${p.old?`<s>${soles(p.old)}</s>`:""}`;
 const noBuy = p => p.stock===0 || p.price==null;
 const specLine = p => p.cat==="Laptops" ? [p.cpuf, p.ram+"GB RAM", (p.ssd>=1024?"1TB":p.ssd+"GB")+" SSD"] : p.spec;
@@ -595,7 +607,7 @@ function card(p){
       <div class="price">${priceHtml(p)}</div>
       ${shipBadge(p)}
       ${stockPill(p)}
-      <button class="btn add" data-add="${p.id}" ${noBuy(p)?"disabled":""}>${p.price==null?"Próximamente":"Agregar al carrito"}</button>
+      ${p.price==null?`<a class="btn add wa" target="_blank" rel="noopener" href="https://wa.me/${WA}?text=${encodeURIComponent(`Hola DrasTec, ¿cuál es el precio de: ${p.name} (SKU ${p.id.toUpperCase()})?`)}">Consultar precio</a>`:`<button class="btn add" data-add="${p.id}" ${noBuy(p)?"disabled":""}>Agregar al carrito</button>`}
     </div></article>`;
 }
 
@@ -653,7 +665,7 @@ function viewHome(){
   </div>
   <section class="block">
     <div class="sechead"><h2>Destacados de la semana</h2><a href="#catalogo">Ver todo el catálogo</a></div>
-    <div class="grid">${feat.map(card).join("")}</div>
+    <div class="grid row4">${feat.map(card).join("")}</div>
   </section>
   <section class="block panel" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;align-items:center">
     <div><div class="eyebrow">¿Tu laptop está lenta?</div><h2 style="font-size:22px;margin-top:6px">Mejórala con SSD y RAM, instalado por nuestros técnicos.</h2></div>
@@ -786,12 +798,12 @@ function viewProduct(id){
       <div class="payways"><span>Paga con</span><b>Yape</b><b>Plin</b><b>Transferencia</b><b>Pago de servicios</b></div>`}
       ${shipBadge(p)}
       <p class="muted" style="margin:0">Precio incluye IGV y envío a domicilio. Boleta o factura electrónica.</p>
-      <div class="buyrow">
+      ${p.price==null?"":`<div class="buyrow">
         <div class="qty"><button id="qm" aria-label="Menos">−</button><span id="qv" class="tnum">1</span><button id="qp" aria-label="Más">+</button></div>
         <button class="btn" id="padd" ${noBuy(p)?"disabled":""}>Agregar al carrito</button>
         <button class="btn orange" id="pbuy" ${noBuy(p)?"disabled":""}>Comprar ahora</button>
-      </div>
-      <a class="btn wa pwa" target="_blank" rel="noopener" href="https://wa.me/${WA}?text=${encodeURIComponent(`Hola DrasTec, me interesa: ${p.name} (SKU ${p.id.toUpperCase()}). ¿Tienen stock?\n${location.href.split("#")[0]}#producto-${p.id}`)}"><svg width="18" height="18" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6c-2 0-3.9-.5-5.6-1.5l-.4-.2-3.9 1 1-3.8-.3-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5 1-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.6 3.6 0 0 0-1.1 2.7 6.3 6.3 0 0 0 1.3 3.3 14.4 14.4 0 0 0 5.5 4.9c2 .9 2.8.9 3.8.8a3.2 3.2 0 0 0 2.1-1.5 2.6 2.6 0 0 0 .2-1.5c-.1-.2-.3-.3-.6-.4z"/></svg>Consultar por WhatsApp</a>
+      </div>`}
+      <a class="btn wa pwa" target="_blank" rel="noopener" href="https://wa.me/${WA}?text=${encodeURIComponent(`Hola DrasTec, ${p.price==null?"quisiera saber el precio de":"me interesa"}: ${p.name} (SKU ${p.id.toUpperCase()}). ¿Tienen stock?\n${location.href.split("#")[0]}#producto-${p.id}`)}"><svg width="18" height="18" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6c-2 0-3.9-.5-5.6-1.5l-.4-.2-3.9 1 1-3.8-.3-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5 1-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.6 3.6 0 0 0-1.1 2.7 6.3 6.3 0 0 0 1.3 3.3 14.4 14.4 0 0 0 5.5 4.9c2 .9 2.8.9 3.8.8a3.2 3.2 0 0 0 2.1-1.5 2.6 2.6 0 0 0 .2-1.5c-.1-.2-.3-.3-.6-.4z"/></svg>${p.price==null?"Consultar precio por WhatsApp":"Consultar por WhatsApp"}</a>
       ${noBuy(p)||p.price==null?"":`<div class="stickybuy"><div><small>${esc(p.name)}</small><b>${soles(p.price)}</b></div><button class="btn" id="pbuy2">Comprar ahora</button></div>`}
       <div class="perks">
         <div>${tick()}<span><b>Envío a domicilio cubierto</b> Lima 24–48 h · Provincias 2–4 días</span></div>
@@ -801,19 +813,19 @@ function viewProduct(id){
       <details class="specacc" id="specacc"><summary>Ficha técnica</summary><div class="specbox"><table class="spec"><tbody>${rows.map(r=>`<tr><th>${r[0]}</th><td>${esc(r[1])}</td></tr>`).join("")}</tbody></table></div></details>
     </div>
   </div>
-  ${related.length?`<section class="block"><div class="sechead"><h2>También te puede interesar</h2></div><div class="grid">${related.map(card).join("")}</div></section>`:""}`;
+  ${related.length?`<section class="block"><div class="sechead"><h2>También te puede interesar</h2></div><div class="grid row4">${related.map(card).join("")}</div></section>`:""}`;
 }
 const tick = () => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>`;
 function bindProduct(id){
   const p=byId(id); if(!p) return;
-  const qv=document.getElementById("qv");
+  bindGallery();
+  const sa=document.getElementById("specacc"); if(sa && innerWidth>900) sa.open=true;
+  const qv=document.getElementById("qv"); if(!qv) return;
   document.getElementById("qm").onclick=()=>{pdpQty=Math.max(1,pdpQty-1);qv.textContent=pdpQty};
   document.getElementById("qp").onclick=()=>{pdpQty=Math.min(Math.max(p.stock,1),pdpQty+1);qv.textContent=pdpQty};
   document.getElementById("padd").onclick=()=>addToCart(id,pdpQty);
   document.getElementById("pbuy").onclick=()=>{addToCart(id,pdpQty); location.hash="carrito";};
   const b2=document.getElementById("pbuy2"); if(b2) b2.onclick=()=>{addToCart(id,pdpQty); location.hash="carrito";};
-  bindGallery();
-  const sa=document.getElementById("specacc"); if(sa && innerWidth>900) sa.open=true;
 }
 
 const rucOk = r => { const w=[5,4,3,2,7,6,5,4,3,2]; const t=w.reduce((a,x,i)=>a+x*+r[i],0); const d=(11-t%11)%10; return d===+r[10]; };
@@ -1085,6 +1097,7 @@ const SLIDES=[
 let slideTimer, slideIdx=0;
 function showSlide(i){ const ss=[...document.querySelectorAll(".slide")]; if(!ss.length) return; slideIdx=(i+ss.length)%ss.length; ss.forEach((s,j)=>{s.classList.toggle("on",j===slideIdx); s.setAttribute("aria-hidden",String(j!==slideIdx));}); document.querySelectorAll("[data-dot]").forEach((d,j)=>d.classList.toggle("on",j===slideIdx)); }
 function startSlides(){ clearTimeout(slideTimer); if(matchMedia("(prefers-reduced-motion: reduce)").matches) return; slideTimer=setTimeout(()=>{ showSlide(slideIdx+1); startSlides(); },(SLIDES[slideIdx]&&SLIDES[slideIdx].dur)||6000); }
+document.addEventListener("visibilitychange",()=>{ if(document.hidden) clearTimeout(slideTimer); else if(document.getElementById("slider")) startSlides(); });
 function bindHome(){
   slideIdx=0; const sl=document.getElementById("slider");
   sl.addEventListener("click",e=>{
@@ -1095,8 +1108,14 @@ function bindHome(){
     const sd=e.target.closest("[data-ssd]"); if(sd){ resetF("Almacenamiento"); }
     const b=e.target.closest("[data-brand]"); if(b){ resetF("Laptops"); filters.brand.add(b.dataset.brand); }
   });
-  sl.addEventListener("mouseenter",()=>clearInterval(slideTimer));
+  sl.addEventListener("mouseenter",()=>clearTimeout(slideTimer));
   sl.addEventListener("mouseleave",startSlides);
+  sl.addEventListener("focusin",()=>clearTimeout(slideTimer));
+  sl.addEventListener("focusout",e=>{ if(!sl.contains(e.relatedTarget)) startSlides(); });
+  /* Deslizar con el dedo en celular */
+  let sx=null, sy=0;
+  sl.addEventListener("touchstart",e=>{ sx=e.touches[0].clientX; sy=e.touches[0].clientY; clearTimeout(slideTimer); },{passive:true});
+  sl.addEventListener("touchend",e=>{ if(sx==null) return; const dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy; sx=null; if(Math.abs(dx)>40 && Math.abs(dx)>Math.abs(dy)) showSlide(slideIdx+(dx<0?1:-1)); startSlides(); },{passive:true});
   startSlides();
 }
 
@@ -1235,6 +1254,7 @@ function render(){
   else { app.innerHTML=viewHome(); bindHome(); }
 }
 document.addEventListener("click",e=>{
+  if(e.target.closest("a[target=_blank]")) return;
   const add=e.target.closest("[data-add]"); if(add){ e.stopPropagation(); addToCart(add.dataset.add); return; }
   const cat=e.target.closest("[data-cat]"); if(cat){ resetF(cat.dataset.cat); }
   const go=e.target.closest("[data-go]"); if(go){ location.hash=go.dataset.go; }
