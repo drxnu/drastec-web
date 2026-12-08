@@ -1108,7 +1108,7 @@ fetch("img/p/fotos.json").then(r=>r.ok?r.json():{}).then(j=>{FOTOS=j||{}; applyF
 function normBrands(){ const n={}; P.forEach(p=>{const k=(p.brand||"").trim().toLowerCase(); (n[k]=n[k]||{})[p.brand]=((n[k]||{})[p.brand]||0)+1;}); const best={}; for(const k in n) best[k]=Object.entries(n[k]).sort((a,b)=>b[1]-a[1]||(/[a-z]/.test(b[0])-/[a-z]/.test(a[0])))[0][0]; P.forEach(p=>p.brand=best[(p.brand||"").trim().toLowerCase()]); }
 async function loadSheet(){
   try{
-    const res=await fetch(`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv`,{cache:"no-store"});
+    const res=await fetch(`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&headers=1`,{cache:"no-store"});
     if(!res.ok) throw new Error(res.status);
     const rows=parseCSV(await res.text()); const H=rows.shift().map(h=>h.trim().toLowerCase());
     const list=rows.map(r=>Object.fromEntries(H.map((h,i)=>[h,r[i]||""]))).filter(o=>o.id&&o.nombre&&String(o.activo||"SI").trim().toUpperCase()!=="NO");
