@@ -249,6 +249,10 @@ html[data-theme="dark"] .tbtn[aria-pressed="true"]{background:rgba(22,163,74,.18
 .steps li::before{content:counter(s);width:26px;height:26px;border-radius:99px;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px}
 .msgbox{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;font-family:var(--mono);font-size:12.5px;white-space:pre-wrap;word-break:break-word;max-height:260px;overflow:auto}
 .bank{display:grid;gap:8px;font-size:14px}
+.acct{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:14px;display:grid;gap:6px}
+.acct summary{cursor:pointer;font-weight:600}.acct.usd b{display:block;margin-top:8px}
+.arow{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:10px}.arow span:first-child{grid-column:1/-1;color:var(--muted);font-size:12px}.arow .mono{font-weight:700;white-space:nowrap;overflow-wrap:normal}
+.cpy{font:inherit;font-size:12px;font-weight:600;border:1px solid var(--line);background:transparent;color:inherit;border-radius:6px;padding:4px 10px;cursor:pointer;min-height:32px}
 .bank div{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px dashed var(--line);padding-bottom:6px}
 
 /* Soporte */
@@ -1035,7 +1039,7 @@ function viewCart(){
         </div>
         <h2 style="margin-top:20px">Forma de pago</h2>
         <div class="paym">
-          <label><input type="radio" name="pay" value="transfer" ${checkout.pay==="transfer"?"checked":""}><span><b>Transferencia bancaria</b><small>BCP, Interbank, BBVA o Scotiabank. Te mostramos las cuentas al confirmar.</small></span></label>
+          <label><input type="radio" name="pay" value="transfer" ${checkout.pay==="transfer"?"checked":""}><span><b>Transferencia bancaria</b><small>BCP o Interbank (o desde cualquier banco con CCI). Te mostramos las cuentas al confirmar.</small></span></label>
           <label><input type="radio" name="pay" value="yape" ${checkout.pay==="yape"?"checked":""}><span><b>Yape / Plin</b><small>Para montos dentro del límite diario de tu app.</small></span></label>
           ${PAGO_SERVICIOS?`<label><input type="radio" name="pay" value="servicios" ${checkout.pay==="servicios"?"checked":""}><span><b>Pago de servicios desde tu banco</b><small>Pagas con un código de pedido en la app de tu banco o agente.</small></span></label>`:""}
         </div>
@@ -1117,10 +1121,18 @@ function waText(){
   return `Hola DrasTec, confirmo mi pedido ${o.code}:\n`+o.lines.map(l=>`• ${l.q} x ${l.p.name} – ${soles(l.p.price*l.q)}`).join("\n")+
   `\nEnvío: ${o.ship?soles(o.ship):"Cubierto"}\nTOTAL: ${soles(o.total)}\n\nComprobante: ${d.doc==="factura"?`FACTURA\nRUC: ${d.ruc}\nRazón social: ${d.rs}\nDirección fiscal: ${d.dirf}`:"BOLETA"}\n\nNombre: ${d.name}\nDNI: ${d.dni}\nEntrega: ${ent}${d.zone!=="recojo"?" – "+d.addr:""}\nPago: ${pay}\n\nAdjunto mi constancia de pago.`;
 }
+/* Cuentas para transferencia (a nombre de la empresa). */
+const CUENTAS={titular:"DRASTEC IMPORT S.A.C.",ruc:"20615647480",
+  soles:[{banco:"BCP",cuenta:"194-7354512-0-98",cci:"002-194-007354512098-99"},{banco:"Interbank",cuenta:"200-3008507749",cci:"003-200-003008507749-30"}],
+  dolares:[{banco:"Interbank",cuenta:"200-3008507756",cci:"003-200-003008507756-35"}]};
+const acctRow=(k,v)=>`<div class="arow"><span>${k}</span><span class="mono">${v}</span><button type="button" class="cpy" data-copy="${v.replace(/-/g,"")}" aria-label="Copiar ${k}">Copiar</button></div>`;
 function viewOrder(){
   const o=order;
   const payBox = {
-    transfer:`<div class="bank"><div><span>Titular</span><span>DRASTEC IMPORT S.A.C.</span></div><div><span>RUC</span><span class="mono">20615647480</span></div></div><p class="muted" style="font-size:14px">Escríbenos por WhatsApp con tu código de pedido y te enviamos el número de cuenta para la transferencia.</p>`,
+    transfer:`<div class="bank"><div><span>Titular</span><span>${CUENTAS.titular}</span></div><div><span>RUC</span><span class="mono">${CUENTAS.ruc}</span></div></div>
+      ${CUENTAS.soles.map(c=>`<div class="acct"><b>${c.banco} · Soles</b>${acctRow("Cuenta",c.cuenta)}${acctRow("CCI (otros bancos)",c.cci)}</div>`).join("")}
+      <details class="acct usd"><summary>¿Pagas en dólares?</summary>${CUENTAS.dolares.map(c=>`<b>${c.banco} · Dólares</b>${acctRow("Cuenta",c.cuenta)}${acctRow("CCI (otros bancos)",c.cci)}`).join("")}<p class="muted" style="font-size:13px;margin:6px 0 0">Confírmanos el monto en dólares por WhatsApp antes de pagar (tipo de cambio del día).</p></details>
+      <p class="muted" style="font-size:14px">Desde el mismo banco usa el número de cuenta; desde otro banco usa el CCI. En el concepto escribe tu código <b class="mono">${o.code}</b>.</p>`,
     yape:`<div class="bank"><div><span>Yape / Plin</span><span>DRASTEC IMPORT S.A.C.</span></div></div><p class="muted" style="font-size:14px">Escríbenos por WhatsApp y te enviamos el número para yapear. Si el total supera tu límite diario de Yape, elige transferencia.</p>`,
     servicios:`<div class="bank"><div><span>Código de pedido</span><span class="mono">${o.code}</span></div></div><p class="muted" style="font-size:14px">Te confirmamos por WhatsApp cómo pagar desde la app de tu banco.</p>`
   }[o.data.pay];
@@ -1152,6 +1164,7 @@ function viewOrder(){
   </div>`;
 }
 function bindOrder(){
+  app.querySelectorAll(".cpy").forEach(b=>b.onclick=async()=>{ try{ await navigator.clipboard.writeText(b.dataset.copy); toast("Número copiado"); }catch(e){ toast(b.dataset.copy); } });
   document.getElementById("copy").onclick=async()=>{ try{ await navigator.clipboard.writeText(waText()); toast("Mensaje copiado"); }catch(e){ const r=document.createRange(); r.selectNodeContents(document.getElementById("wamsg")); const s=getSelection(); s.removeAllRanges(); s.addRange(r); toast("Selecciona y copia el texto"); } };
   document.getElementById("neworder").onclick=()=>{ order=null; cart={}; saveCart(); location.hash="catalogo"; };
 }
