@@ -809,7 +809,7 @@ function viewHome(){
   <div class="trust">
     <div><strong>Garantía local</strong><span>12 meses en laptops, atención en Lima</span></div>
     <div><strong>Envío a domicilio cubierto</strong><span>A todo el Perú · Lima 24–48 h · provincias 2–4 días</span></div>
-    <div><strong>Pago seguro</strong><span>Transferencia, Yape/Plin o pago de servicios</span></div>
+    <div><strong>Pago seguro</strong><span>Transferencia o Yape/Plin</span></div>
     <div><strong>Soporte propio</strong><span>Diagnóstico, mantenimiento y upgrades</span></div>
   </div>
   <section class="block">
@@ -944,7 +944,7 @@ function viewProduct(id){
       ${p.price!=null&&p.old>p.price?`<div class="pold"><s>${soles(p.old)}</s><span class="poff">-${Math.round((1-p.price/p.old)*100)}%</span><span class="psave">Ahorras ${soles(p.old-p.price)}</span></div>`:""}
       <div class="price pbig">${p.price==null?priceHtml(p):soles(p.price)}</div>
       ${p.price==null?"":`<div class="usd">≈ US$ ${(p.price/FX).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})} al tipo de cambio de S/ ${FX.toFixed(2)}</div>
-      <div class="payways"><span>Paga con</span><b>Yape</b><b>Plin</b><b>Transferencia</b><b>Pago de servicios</b></div>`}
+      <div class="payways"><span>Paga con</span><b>Yape</b><b>Plin</b><b>Transferencia</b>${PAGO_SERVICIOS?"<b>Pago de servicios</b>":""}</div>`}
       ${shipBadge(p)}
       <p class="muted" style="margin:0">Precio incluye IGV y envío a domicilio. Boleta o factura electrónica.</p>
       ${p.price==null?"":`<div class="buyrow">
@@ -981,6 +981,8 @@ const rucOk = r => { const w=[5,4,3,2,7,6,5,4,3,2]; const t=w.reduce((a,x,i)=>a+
 const checkout = {name:"",dni:"",phone:"",zone:"lima",addr:"",pay:"transfer",doc:"boleta",ruc:"",rs:"",dirf:"",terms:false,sameAddr:false};
 /* Consulta RUC: servicio propio en Cloudflare que consulta datos públicos de SUNAT. Vacío = desactivado (el cliente escribe los datos). */
 const RUC_API="";
+/* Pago de servicios (código de pedido en la app del banco): oculto hasta tener PagoEfectivo o convenio con un banco. Cambiar a true para mostrarlo. */
+const PAGO_SERVICIOS=false;
 const _rucCache={};
 async function lookupRuc(n){
   const st=document.getElementById("rucst"); if(!st) return;
@@ -1035,7 +1037,7 @@ function viewCart(){
         <div class="paym">
           <label><input type="radio" name="pay" value="transfer" ${checkout.pay==="transfer"?"checked":""}><span><b>Transferencia bancaria</b><small>BCP, Interbank, BBVA o Scotiabank. Te mostramos las cuentas al confirmar.</small></span></label>
           <label><input type="radio" name="pay" value="yape" ${checkout.pay==="yape"?"checked":""}><span><b>Yape / Plin</b><small>Para montos dentro del límite diario de tu app.</small></span></label>
-          <label><input type="radio" name="pay" value="servicios" ${checkout.pay==="servicios"?"checked":""}><span><b>Pago de servicios desde tu banco</b><small>Pagas con un código de pedido en la app de tu banco o agente.</small></span></label>
+          ${PAGO_SERVICIOS?`<label><input type="radio" name="pay" value="servicios" ${checkout.pay==="servicios"?"checked":""}><span><b>Pago de servicios desde tu banco</b><small>Pagas con un código de pedido en la app de tu banco o agente.</small></span></label>`:""}
         </div>
         <button type="button" class="tbtn" id="c-terms" aria-pressed="${checkout.terms?"true":"false"}"><span class="tk" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span><span>Acepto los Términos y condiciones y la Política de privacidad</span></button>
         <p class="tlinks">Leer: <a href="#terminos" target="_blank">Términos y condiciones</a> · <a href="#privacidad" target="_blank">Política de privacidad</a></p>
@@ -1052,7 +1054,7 @@ function viewCart(){
       <button class="btn orange" id="confirm" style="width:100%;margin-top:16px">Confirmar pedido</button>
       <ol class="steps" style="margin-top:18px">
         <li><span>Confirmas tu pedido y recibes un código.</span></li>
-        <li><span>Pagas por transferencia, Yape/Plin o pago de servicios.</span></li>
+        <li><span>Pagas por transferencia o Yape/Plin${PAGO_SERVICIOS?" o pago de servicios":""}.</span></li>
         <li><span>Nos envías la constancia por WhatsApp.</span></li>
         <li><span>Validamos el pago y despachamos tu equipo.</span></li>
       </ol>
