@@ -1122,10 +1122,10 @@ function waText(){
   `\nEnvío: ${o.ship?soles(o.ship):"Cubierto"}\nTOTAL: ${soles(o.total)}\n\nComprobante: ${d.doc==="factura"?`FACTURA\nRUC: ${d.ruc}\nRazón social: ${d.rs}\nDirección fiscal: ${d.dirf}`:"BOLETA"}\n\nNombre: ${d.name}\nDNI: ${d.dni}\nEntrega: ${ent}${d.zone!=="recojo"?" – "+d.addr:""}\nPago: ${pay}\n\nAdjunto mi constancia de pago.`;
 }
 /* Cuentas para transferencia (a nombre de la empresa). */
-const CUENTAS={titular:"DRASTEC IMPORT S.A.C.",ruc:"20615647480",
+const CUENTAS={titular:"DRASTEC IMPORT S.A.C.",ruc:"20615647480",yape:"977 511 698",
   soles:[{banco:"BCP",cuenta:"194-7354512-0-98",cci:"002-194-007354512098-99"},{banco:"Interbank",cuenta:"200-3008507749",cci:"003-200-003008507749-30"}],
   dolares:[{banco:"Interbank",cuenta:"200-3008507756",cci:"003-200-003008507756-35"}]};
-const acctRow=(k,v)=>`<div class="arow"><span>${k}</span><span class="mono">${v}</span><button type="button" class="cpy" data-copy="${v.replace(/-/g,"")}" aria-label="Copiar ${k}">Copiar</button></div>`;
+const acctRow=(k,v)=>`<div class="arow"><span>${k}</span><span class="mono">${v}</span><button type="button" class="cpy" data-copy="${v.replace(/[- ]/g,"")}" aria-label="Copiar ${k}">Copiar</button></div>`;
 function viewOrder(){
   const o=order;
   const payBox = {
@@ -1133,7 +1133,9 @@ function viewOrder(){
       ${CUENTAS.soles.map(c=>`<div class="acct"><b>${c.banco} · Soles</b>${acctRow("Cuenta",c.cuenta)}${acctRow("CCI (otros bancos)",c.cci)}</div>`).join("")}
       <details class="acct usd"><summary>¿Pagas en dólares?</summary>${CUENTAS.dolares.map(c=>`<b>${c.banco} · Dólares</b>${acctRow("Cuenta",c.cuenta)}${acctRow("CCI (otros bancos)",c.cci)}`).join("")}<p class="muted" style="font-size:13px;margin:6px 0 0">Confírmanos el monto en dólares por WhatsApp antes de pagar (tipo de cambio del día).</p></details>
       <p class="muted" style="font-size:14px">Desde el mismo banco usa el número de cuenta; desde otro banco usa el CCI. En el concepto escribe tu código <b class="mono">${o.code}</b>.</p>`,
-    yape:`<div class="bank"><div><span>Yape / Plin</span><span>DRASTEC IMPORT S.A.C.</span></div></div><p class="muted" style="font-size:14px">Escríbenos por WhatsApp y te enviamos el número para yapear. Si el total supera tu límite diario de Yape, elige transferencia.</p>`,
+    yape:`<div class="bank"><div><span>Titular</span><span>${CUENTAS.titular}</span></div></div>
+      <div class="acct"><b>Yape (también desde Plin)</b>${acctRow("Número",CUENTAS.yape)}</div>
+      <p class="muted" style="font-size:14px">En el mensaje del Yape escribe tu código <b class="mono">${o.code}</b>. Si el total supera tu límite diario de Yape, elige transferencia.</p>`,
     servicios:`<div class="bank"><div><span>Código de pedido</span><span class="mono">${o.code}</span></div></div><p class="muted" style="font-size:14px">Te confirmamos por WhatsApp cómo pagar desde la app de tu banco.</p>`
   }[o.data.pay];
   return `
