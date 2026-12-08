@@ -263,6 +263,10 @@ html[data-theme="dark"] .tbtn[aria-pressed="true"]{background:rgba(22,163,74,.18
 .steps li::before{content:counter(s);width:26px;height:26px;border-radius:99px;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px}
 .msgbox{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;font-family:var(--mono);font-size:12.5px;white-space:pre-wrap;word-break:break-word;max-height:260px;overflow:auto}
 .bank{display:grid;gap:8px;font-size:14px}
+.acct{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:14px;display:grid;gap:6px}
+.acct summary{cursor:pointer;font-weight:600}.acct.usd b{display:block;margin-top:8px}
+.arow{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:10px}.arow span:first-child{grid-column:1/-1;color:var(--muted);font-size:12px}.arow .mono{font-weight:700;white-space:nowrap;overflow-wrap:normal}
+.cpy{font:inherit;font-size:12px;font-weight:600;border:1px solid var(--line);background:transparent;color:inherit;border-radius:6px;padding:4px 10px;cursor:pointer;min-height:32px}
 .bank div{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px dashed var(--line);padding-bottom:6px}
 
 /* Soporte */
@@ -639,7 +643,7 @@ html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="da
     </div>
     <div><h3>Tienda</h3><a href="#catalogo">Catálogo</a><a href="#carrito">Mi carrito</a><a href="#envios">Envíos y devoluciones</a><a href="#preguntas">Preguntas frecuentes</a></div>
     <div><h3>Empresa</h3><a href="#nosotros">Nosotros</a><a href="#soporte">Soporte técnico</a><a href="#terminos">Términos y condiciones</a><a href="#privacidad">Política de privacidad</a><a href="#reclamaciones">Libro de Reclamaciones</a></div>
-    <div><h3>Contacto</h3><span class="mono">WhatsApp 958 842 548</span><br><span>dxn@drastec.com</span><br><span>Chorrillos, Lima</span></div>
+    <div><h3>Contacto</h3><span class="mono">Pedidos y pagos: 977 511 698</span><br><span class="mono">Asesor de ventas: 958 842 548</span><br><span>dxn@drastec.com</span><br><span>Chorrillos, Lima</span></div>
   </div>
   <div class="wrap legalline">DRASTEC IMPORT S.A.C. · RUC 20615647480 · Av. Miramar Mz. N Lote 28, Dpto. 2 Int. 2, Urb. Santa Isabel, Chorrillos, Lima, Perú</div>
 </footer>
@@ -654,7 +658,8 @@ html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="da
 </div>
 
 <script>
-const WA = "51958842548"; // asesor de ventas
+const WA = "51958842548"; // asesor de ventas (consultas)
+const WA_EMP = "51977511698"; // WhatsApp de la empresa (pedidos y pagos, mismo número del Yape)
 const SHIP = {lima:0, provincia:0}; /* envío a domicilio incluido en el precio */
 const shipBadge=p=>p&&p.price!=null?`<span class="shipok"><span class="dot" aria-hidden="true"></span>Envío a domicilio cubierto</span>`:"";
 const FX = 3.49; // tipo de cambio referencial de ejemplo
@@ -823,7 +828,7 @@ function viewHome(){
   <div class="trust">
     <div><strong>Garantía local</strong><span>12 meses en laptops, atención en Lima</span></div>
     <div><strong>Envío a domicilio cubierto</strong><span>A todo el Perú · Lima 24–48 h · provincias 2–4 días</span></div>
-    <div><strong>Pago seguro</strong><span>Transferencia, Yape/Plin o pago de servicios</span></div>
+    <div><strong>Pago seguro</strong><span>Transferencia o Yape/Plin</span></div>
     <div><strong>Soporte propio</strong><span>Diagnóstico, mantenimiento y upgrades</span></div>
   </div>
   <section class="block">
@@ -965,7 +970,7 @@ function viewProduct(id){
       ${p.price!=null&&p.old>p.price?`<div class="pold"><s>${soles(p.old)}</s><span class="poff">-${Math.round((1-p.price/p.old)*100)}%</span><span class="psave">Ahorras ${soles(p.old-p.price)}</span></div>`:""}
       <div class="price pbig">${p.price==null?priceHtml(p):soles(p.price)}</div>
       ${p.price==null?"":`<div class="usd">≈ US$ ${(p.price/FX).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})} al tipo de cambio de S/ ${FX.toFixed(2)}</div>
-      <div class="payways"><span>Paga con</span><b>Yape</b><b>Plin</b><b>Transferencia</b><b>Pago de servicios</b></div>`}
+      <div class="payways"><span>Paga con</span><b>Yape</b><b>Plin</b><b>Transferencia</b>${PAGO_SERVICIOS?"<b>Pago de servicios</b>":""}</div>`}
       ${shipBadge(p)}
       <p class="muted" style="margin:0">Precio incluye IGV y envío a domicilio. Boleta o factura electrónica.</p>
       ${p.price==null?"":`<div class="buyrow">
@@ -1002,6 +1007,8 @@ const rucOk = r => { const w=[5,4,3,2,7,6,5,4,3,2]; const t=w.reduce((a,x,i)=>a+
 const checkout = {name:"",dni:"",phone:"",zone:"lima",addr:"",pay:"transfer",doc:"boleta",ruc:"",rs:"",dirf:"",terms:false,sameAddr:false};
 /* Consulta RUC: servicio propio en Cloudflare que consulta datos públicos de SUNAT. Vacío = desactivado (el cliente escribe los datos). */
 const RUC_API="";
+/* Pago de servicios (código de pedido en la app del banco): oculto hasta tener PagoEfectivo o convenio con un banco. Cambiar a true para mostrarlo. */
+const PAGO_SERVICIOS=false;
 const _rucCache={};
 async function lookupRuc(n){
   const st=document.getElementById("rucst"); if(!st) return;
@@ -1054,9 +1061,9 @@ function viewCart(){
         </div>
         <h2 style="margin-top:20px">Forma de pago</h2>
         <div class="paym">
-          <label><input type="radio" name="pay" value="transfer" ${checkout.pay==="transfer"?"checked":""}><span><b>Transferencia bancaria</b><small>BCP, Interbank, BBVA o Scotiabank. Te mostramos las cuentas al confirmar.</small></span></label>
+          <label><input type="radio" name="pay" value="transfer" ${checkout.pay==="transfer"?"checked":""}><span><b>Transferencia bancaria</b><small>BCP o Interbank (o desde cualquier banco con CCI). Te mostramos las cuentas al confirmar.</small></span></label>
           <label><input type="radio" name="pay" value="yape" ${checkout.pay==="yape"?"checked":""}><span><b>Yape / Plin</b><small>Para montos dentro del límite diario de tu app.</small></span></label>
-          <label><input type="radio" name="pay" value="servicios" ${checkout.pay==="servicios"?"checked":""}><span><b>Pago de servicios desde tu banco</b><small>Pagas con un código de pedido en la app de tu banco o agente.</small></span></label>
+          ${PAGO_SERVICIOS?`<label><input type="radio" name="pay" value="servicios" ${checkout.pay==="servicios"?"checked":""}><span><b>Pago de servicios desde tu banco</b><small>Pagas con un código de pedido en la app de tu banco o agente.</small></span></label>`:""}
         </div>
         <button type="button" class="tbtn" id="c-terms" aria-pressed="${checkout.terms?"true":"false"}"><span class="tk" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span><span>Acepto los Términos y condiciones y la Política de privacidad</span></button>
         <p class="tlinks">Leer: <a href="#terminos" target="_blank">Términos y condiciones</a> · <a href="#privacidad" target="_blank">Política de privacidad</a></p>
@@ -1073,7 +1080,7 @@ function viewCart(){
       <button class="btn orange" id="confirm" style="width:100%;margin-top:16px">Confirmar pedido</button>
       <ol class="steps" style="margin-top:18px">
         <li><span>Confirmas tu pedido y recibes un código.</span></li>
-        <li><span>Pagas por transferencia, Yape/Plin o pago de servicios.</span></li>
+        <li><span>Pagas por transferencia o Yape/Plin${PAGO_SERVICIOS?" o pago de servicios":""}.</span></li>
         <li><span>Nos envías la constancia por WhatsApp.</span></li>
         <li><span>Validamos el pago y despachamos tu equipo.</span></li>
       </ol>
@@ -1136,11 +1143,21 @@ function waText(){
   return `Hola DrasTec, confirmo mi pedido ${o.code}:\n`+o.lines.map(l=>`• ${l.q} x ${l.p.name} – ${soles(l.p.price*l.q)}`).join("\n")+
   `\nEnvío: ${o.ship?soles(o.ship):"Cubierto"}\nTOTAL: ${soles(o.total)}\n\nComprobante: ${d.doc==="factura"?`FACTURA\nRUC: ${d.ruc}\nRazón social: ${d.rs}\nDirección fiscal: ${d.dirf}`:"BOLETA"}\n\nNombre: ${d.name}\nDNI: ${d.dni}\nEntrega: ${ent}${d.zone!=="recojo"?" – "+d.addr:""}\nPago: ${pay}\n\nAdjunto mi constancia de pago.`;
 }
+/* Cuentas para transferencia (a nombre de la empresa). */
+const CUENTAS={titular:"DRASTEC IMPORT S.A.C.",ruc:"20615647480",yape:"977 511 698",
+  soles:[{banco:"BCP",cuenta:"194-7354512-0-98",cci:"002-194-007354512098-99"},{banco:"Interbank",cuenta:"200-3008507749",cci:"003-200-003008507749-30"}],
+  dolares:[{banco:"Interbank",cuenta:"200-3008507756",cci:"003-200-003008507756-35"}]};
+const acctRow=(k,v)=>`<div class="arow"><span>${k}</span><span class="mono">${v}</span><button type="button" class="cpy" data-copy="${v.replace(/[- ]/g,"")}" aria-label="Copiar ${k}">Copiar</button></div>`;
 function viewOrder(){
   const o=order;
   const payBox = {
-    transfer:`<div class="bank"><div><span>Titular</span><span>DRASTEC IMPORT S.A.C.</span></div><div><span>RUC</span><span class="mono">20615647480</span></div></div><p class="muted" style="font-size:14px">Escríbenos por WhatsApp con tu código de pedido y te enviamos el número de cuenta para la transferencia.</p>`,
-    yape:`<div class="bank"><div><span>Yape / Plin</span><span>DRASTEC IMPORT S.A.C.</span></div></div><p class="muted" style="font-size:14px">Escríbenos por WhatsApp y te enviamos el número para yapear. Si el total supera tu límite diario de Yape, elige transferencia.</p>`,
+    transfer:`<div class="bank"><div><span>Titular</span><span>${CUENTAS.titular}</span></div><div><span>RUC</span><span class="mono">${CUENTAS.ruc}</span></div></div>
+      ${CUENTAS.soles.map(c=>`<div class="acct"><b>${c.banco} · Soles</b>${acctRow("Cuenta",c.cuenta)}${acctRow("CCI (otros bancos)",c.cci)}</div>`).join("")}
+      <details class="acct usd"><summary>¿Pagas en dólares?</summary>${CUENTAS.dolares.map(c=>`<b>${c.banco} · Dólares</b>${acctRow("Cuenta",c.cuenta)}${acctRow("CCI (otros bancos)",c.cci)}`).join("")}<p class="muted" style="font-size:13px;margin:6px 0 0">Confírmanos el monto en dólares por WhatsApp antes de pagar (tipo de cambio del día).</p></details>
+      <p class="muted" style="font-size:14px">Desde el mismo banco usa el número de cuenta; desde otro banco usa el CCI. En el concepto escribe tu código <b class="mono">${o.code}</b>.</p>`,
+    yape:`<div class="bank"><div><span>Titular</span><span>${CUENTAS.titular}</span></div></div>
+      <div class="acct"><b>Yape (también desde Plin)</b>${acctRow("Número",CUENTAS.yape)}</div>
+      <p class="muted" style="font-size:14px">En el mensaje del Yape escribe tu código <b class="mono">${o.code}</b>. Si el total supera tu límite diario de Yape, elige transferencia.</p>`,
     servicios:`<div class="bank"><div><span>Código de pedido</span><span class="mono">${o.code}</span></div></div><p class="muted" style="font-size:14px">Te confirmamos por WhatsApp cómo pagar desde la app de tu banco.</p>`
   }[o.data.pay];
   return `
@@ -1153,10 +1170,10 @@ function viewOrder(){
       <p class="muted" style="margin-top:0">Este mensaje ya tiene tu pedido. Ábrelo en WhatsApp o cópialo y adjunta la foto de tu constancia.</p>
       <div class="msgbox" id="wamsg">${esc(waText())}</div>
       <div class="buyrow">
-        <a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/${WA}?text=${encodeURIComponent(waText())}">Abrir WhatsApp</a>
+        <a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/${WA_EMP}?text=${encodeURIComponent(waText())}">Abrir WhatsApp</a>
         <button class="btn ghost" id="copy">Copiar mensaje</button>
       </div>
-      <p class="muted" style="font-size:13px">WhatsApp del asesor: <span class="mono">+51 958 842 548</span></p>
+      <p class="muted" style="font-size:13px">WhatsApp de pedidos y pagos: <span class="mono">+51 977 511 698</span></p>
     </div>
     <aside class="panel">
       <h2>Estado del pedido</h2>
@@ -1171,6 +1188,7 @@ function viewOrder(){
   </div>`;
 }
 function bindOrder(){
+  app.querySelectorAll(".cpy").forEach(b=>b.onclick=async()=>{ try{ await navigator.clipboard.writeText(b.dataset.copy); toast("Número copiado"); }catch(e){ toast(b.dataset.copy); } });
   document.getElementById("copy").onclick=async()=>{ try{ await navigator.clipboard.writeText(waText()); toast("Mensaje copiado"); }catch(e){ const r=document.createRange(); r.selectNodeContents(document.getElementById("wamsg")); const s=getSelection(); s.removeAllRanges(); s.addRange(r); toast("Selecciona y copia el texto"); } };
   document.getElementById("neworder").onclick=()=>{ order=null; cart={}; saveCart(); location.hash="catalogo"; };
 }
@@ -1325,14 +1343,14 @@ async function loadSheet(){
   }catch(e){ console.warn("Hoja de productos no disponible, usando datos de respaldo",e); }
 }
 
-const EMP={razon:"DRASTEC IMPORT S.A.C.",ruc:"20615647480",dir:"Av. Miramar Mz. N Lote 28, Dpto. 2 Int. 2, Urb. Santa Isabel, Chorrillos, Lima, Perú",mail:"dxn@drastec.com",tel:"958 842 548"};
+const EMP={razon:"DRASTEC IMPORT S.A.C.",ruc:"20615647480",dir:"Av. Miramar Mz. N Lote 28, Dpto. 2 Int. 2, Urb. Santa Isabel, Chorrillos, Lima, Perú",mail:"dxn@drastec.com",telEmp:"977 511 698",tel:"958 842 548"};
 const UPD="09 de noviembre de 2026";
 const PAGES={
 nosotros:()=>`<div class="legal"><div class="eyebrow">Nosotros</div><h1>Somos DrasTec</h1>
 <p>DrasTec es la tienda de tecnología de <b>${EMP.razon}</b> (RUC ${EMP.ruc}), empresa peruana dedicada a la venta de equipos de cómputo, componentes y accesorios, y al soporte técnico de laptops y PCs.</p>
 <p>Trabajamos desde Chorrillos, Lima, y enviamos a todo el Perú. Atendemos solo clientes en el país para poder darte garantía y soporte de forma directa.</p>
 <h2>Lo que nos importa</h2><ul><li>Productos originales y nuevos, con comprobante electrónico.</li><li>Atención personal por WhatsApp antes y después de tu compra.</li><li>Soporte técnico propio: diagnóstico, mantenimiento y mejoras.</li><li>Precios claros, en soles y con IGV incluido.</li></ul>
-<h2>Contacto</h2><p>WhatsApp: ${EMP.tel}<br>Correo: ${EMP.mail}<br>Domicilio fiscal: ${EMP.dir}</p></div>`,
+<h2>Contacto</h2><p>WhatsApp pedidos y pagos: ${EMP.telEmp}<br>WhatsApp asesor de ventas: ${EMP.tel}<br>Correo: ${EMP.mail}<br>Domicilio fiscal: ${EMP.dir}</p></div>`,
 preguntas:()=>`<div class="legal faq"><div class="eyebrow">Ayuda</div><h1>Preguntas frecuentes</h1><p class="meta">¿No encuentras tu respuesta? Escríbenos al WhatsApp ${EMP.tel}.</p>
 ${[["¿Cómo compro?","Agrega tus productos al carrito, completa tus datos y confirma el pedido. Recibirás un código de pedido y te escribimos por WhatsApp con los datos para pagar."],
 ["¿Qué medios de pago aceptan?","Transferencia bancaria, Yape o Plin. Por ahora no aceptamos tarjetas de crédito o débito en la web."],
@@ -1349,7 +1367,7 @@ envios:()=>`<div class="legal"><div class="eyebrow">Ayuda</div><h1>Envíos, camb
 <h2>Garantía</h2><p>La garantía cubre defectos de fabricación según las condiciones del fabricante. No cubre daños por golpes, líquidos, mala manipulación, variaciones de voltaje ni reparaciones hechas por terceros.</p>
 <p>Si no estás conforme con nuestra atención, puedes registrar tu caso en el <a href="#reclamaciones">Libro de Reclamaciones</a>.</p></div>`,
 terminos:()=>`<div class="legal"><div class="eyebrow">Legal</div><h1>Términos y condiciones</h1><p class="meta">Actualizado el ${UPD}</p>
-<h2>1. Quiénes somos</h2><p>Este sitio web es operado por <b>${EMP.razon}</b>, con RUC ${EMP.ruc} y domicilio en ${EMP.dir}. Correo: ${EMP.mail}. WhatsApp: ${EMP.tel}.</p>
+<h2>1. Quiénes somos</h2><p>Este sitio web es operado por <b>${EMP.razon}</b>, con RUC ${EMP.ruc} y domicilio en ${EMP.dir}. Correo: ${EMP.mail}. WhatsApp de pedidos y pagos: ${EMP.telEmp}; asesor de ventas: ${EMP.tel}.</p>
 <h2>2. Alcance</h2><p>Estos términos aplican a las compras hechas a través de este sitio. Al confirmar un pedido declaras haberlos leído y aceptado. Vendemos solo a clientes con dirección de entrega en el Perú.</p>
 <h2>3. Precios</h2><p>Los precios están expresados en soles (S/) e incluyen IGV. El precio en dólares es referencial, calculado con el tipo de cambio mostrado en la web. Los precios y el stock pueden cambiar sin previo aviso, pero respetamos el precio de los pedidos ya confirmados.</p>
 <h2>4. Proceso de compra</h2><p>Al confirmar tu pedido recibes un código. El pedido queda reservado por 24 horas mientras realizas el pago. La compra se considera completada cuando validamos el pago. Si no hay stock al momento de validar, te devolvemos el 100% de lo pagado.</p>
