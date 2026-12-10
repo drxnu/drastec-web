@@ -3,6 +3,8 @@
 <head>
 <script>try{var t=localStorage.getItem("dt-theme");if(t==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://docs.google.com https://*.googleusercontent.com https://*.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>DRASTEC · Laptops, componentes y soporte técnico en Lima</title>
 <meta name="description" content="DrasTec: venta de laptops, procesadores, placas madre, memorias y SSD con garantía en Perú. Soporte técnico en Lima. Paga por transferencia o Yape y coordina por WhatsApp.">
@@ -822,7 +824,7 @@ async function lookupRuc(n){
   }catch(e){ st.textContent="No pudimos consultar SUNAT. Escribe la razón social y dirección."; st.className="rucst bad"; }
 }
 let order = null;
-function cartLines(){ return Object.entries(cart).filter(([id,q])=>q>0&&byId(id)).map(([id,q])=>({p:byId(id),q})); }
+function cartLines(){ return Object.entries(cart).filter(([id,q])=>Number.isInteger(q)&&q>0&&byId(id)&&byId(id).price!=null).map(([id,q])=>({p:byId(id),q:Math.min(q,byId(id).stock)})).filter(l=>l.q>0); }
 function totals(){ const lines=cartLines(); const sub=lines.reduce((a,l)=>a+l.p.price*l.q,0); const ship = !lines.length?0: checkout.zone==="recojo"?0:SHIP[checkout.zone]; return {lines,sub,ship,total:sub+ship}; }
 function viewCart(){
   const t = totals();
@@ -936,7 +938,7 @@ function waText(){
   const o=order, d=o.data;
   const pay={transfer:"Transferencia bancaria",yape:"Yape / Plin",servicios:"Pago de servicios"}[d.pay];
   const ent={lima:"Envío Lima",provincia:"Envío a provincia",recojo:"Recojo en tienda"}[d.zone];
-  return `Hola DrasTec, confirmo mi pedido ${o.code}:\n`+o.lines.map(l=>`• ${l.q} x ${l.p.name} – ${soles(l.p.price*l.q)}`).join("\n")+
+  return `Hola DrasTec, confirmo mi pedido ${o.code}:\n`+o.lines.map(l=>`• ${l.q} x ${l.p.name} (SKU ${l.p.id.toUpperCase()}) – ${soles(l.p.price*l.q)}`).join("\n")+
   `\nEnvío: ${o.ship?soles(o.ship):"Cubierto"}\nTOTAL: ${soles(o.total)}\n\nComprobante: ${d.doc==="factura"?`FACTURA\nRUC: ${d.ruc}\nRazón social: ${d.rs}\nDirección fiscal: ${d.dirf}`:"BOLETA"}\n\nNombre: ${d.name}\nDNI: ${d.dni}\nEntrega: ${ent}${d.zone!=="recojo"?" – "+d.addr:""}\nPago: ${pay}\n\nAdjunto mi constancia de pago.`;
 }
 /* Cuentas para transferencia (a nombre de la empresa). */
@@ -1091,10 +1093,14 @@ function bindHome(){
 function parseCSV(t){const rows=[];let row=[],f="",q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==","){row.push(f);f=""}else if(c=="\n"||c=="\r"){if(c=="\r"&&t[i+1]=="\n")i++;row.push(f);rows.push(row);row=[];f=""}else f+=c}if(f!==""||row.length){row.push(f);rows.push(row)}return rows}
 function cpuFam(t){const m=(t||"").match(/Core (i[3579]|Ultra [579])|Ryzen [3579]|Apple M\d/i);return m?m[0].replace(/^Core /,"Core "):""}
 function hueOf(id){let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))%360;return h}
+/* Seguridad: la hoja es texto, nunca HTML. Se quitan < > de todo valor, el id solo admite letras, números y guiones,
+   y las fotos solo pueden ser https:// o rutas de img/. Así nada escrito en la hoja puede ejecutar código en la web. */
+const SAFE_ID=/^[a-z0-9-]{1,40}$/i, SAFE_IMG=/^(https:\/\/|img\/)[^\s"'<>()]+$/i;
+function cleanRow(o){ const c={}; for(const k in o) c[k]=String(o[k]??"").replace(/[<>]/g,""); return c; }
 function rowToProduct(o){
   const num=v=>{v=String(v||"").replace(/[^0-9.]/g,"");return v===""?null:+v};
-  const p={id:o.id.trim(),cat:o.categoria.trim(),brand:o.marca.trim(),name:o.nombre.trim(),price:num(o.precio_soles),old:num(o.precio_anterior),stock:num(o.stock)??0,tag:o.etiqueta||"",hue:hueOf(o.id)};
-  if(o.imagen){ p.imgs=o.imagen.split("|").map(x=>x.trim()).filter(Boolean); p.img=p.imgs[0]; }
+  const p={id:o.id.trim(),cat:o.categoria.trim(),brand:o.marca.trim(),name:o.nombre.trim(),price:num(o.precio_soles),old:num(o.precio_anterior),stock:Math.max(0,Math.floor(num(o.stock)??0)),tag:o.etiqueta||"",hue:hueOf(o.id)};
+  if(o.imagen){ p.imgs=o.imagen.split("|").map(x=>x.trim()).filter(x=>SAFE_IMG.test(x)); p.img=p.imgs[0]; }
   if(p.cat==="Laptops"){Object.assign(p,{cpu:o.procesador,cpuf:cpuFam(o.procesador),ram:num(o.ram_gb),ssd:num(o.almacenamiento_gb),scr:o.pantalla,gpu:o.graficos,os:o.sistema,w:o.peso});}
   else p.spec=(o.especificaciones||"").split("|").map(x=>x.trim()).filter(Boolean);
   if(o.ficha_tecnica) p.rows=o.ficha_tecnica.split("|").map(x=>{const k=x.indexOf(":");return k>0?[x.slice(0,k).trim(),x.slice(k+1).trim()]:["Detalle",x.trim()]}).filter(r=>r[1]);
@@ -1113,7 +1119,7 @@ async function loadSheet(){
     const rows=parseCSV(await res.text()); const H=rows.shift().map(h=>h.trim().toLowerCase());
     const list=rows.map(r=>Object.fromEntries(H.map((h,i)=>[h,r[i]||""]))).filter(o=>o.id&&o.nombre&&String(o.activo||"SI").trim().toUpperCase()!=="NO");
     if(!list.length) throw new Error("hoja vacía");
-    P=list.map(rowToProduct); catState="ok"; normBrands(); applyFotos();
+    P=list.map(cleanRow).filter(o=>SAFE_ID.test(o.id.trim())).map(rowToProduct); catState="ok"; normBrands(); applyFotos();
     const cs=[...new Set(P.map(p=>p.cat))]; CATS.splice(0,CATS.length,...CATS.filter(c=>cs.includes(c)),...cs.filter(c=>!CATS.includes(c)));
     render();
   }catch(e){ console.warn("Hoja de productos no disponible",e); catState="error"; render(); }
