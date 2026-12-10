@@ -1,2 +1,9 @@
 .claude/settings.local.json
 .impeccable/
+# Seguridad: nunca subir secretos ni costos del proveedor
+.env*
+*.pem
+*.key
+*.csv
+# Capturas de prueba sueltas en la raíz (la web no las usa)
+/*.png
