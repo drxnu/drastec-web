@@ -54,8 +54,8 @@ header.top .wrap{display:flex;align-items:center;gap:20px;padding-block:12px;fle
 .logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:22px;letter-spacing:-.02em;color:#fff;text-decoration:none}
 .logo b{color:var(--orange)}
 .logo svg{flex:none}
-nav.main{display:flex;gap:4px;flex-wrap:wrap;flex:1}
-nav.main a{color:#2B3A4F;text-decoration:none;padding:6px 10px;border-radius:6px;font-weight:500}
+nav.main{display:flex;gap:4px;flex:1}
+nav.main a{white-space:nowrap;color:#2B3A4F;text-decoration:none;padding:6px 10px;border-radius:6px;font-weight:500}
 nav.main a:hover,nav.main a.on{color:#0F1B2D;background:#EEF2F8}
 .topstrip{background:#000000;color:#E6EDF7;font-size:13px}
 .topstrip .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-block:6px}
@@ -364,7 +364,12 @@ html,body{overflow-x:clip}
 .wanum{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#25D366;color:#000;text-decoration:none;border-radius:8px;padding:10px 12px;font-weight:700}
 .wanum .mono{font-size:16px}.wago{font-size:13px}
 .wapop small{font-size:12px;color:#5A6B82}
-@media (max-width:560px){.hsearch{order:4;flex-basis:100%;max-width:none;margin-left:0}}
+/* Cabecera: en ventanas medianas el buscador baja a su propia fila para que nada se amontone */
+@media (max-width:1100px){.hsearch{order:4;flex-basis:100%;max-width:none;margin-left:0}header.top .wrap{row-gap:10px}}
+/* Pantallas muy grandes (monitores y TV): todo un poco más grande para que se lea igual de cómodo */
+@media (max-width:760px){nav.main{order:3;flex-basis:100%}.themebtn{margin-left:auto}.themebtn+.cartbtn{margin-left:8px}}
+@media (min-width:2200px){html{zoom:1.25}}
+@media (min-width:3200px){html{zoom:1.6}}
 .lrbadge{display:inline-flex!important;align-items:center;gap:8px;border:1.5px solid #B9C7DD;border-radius:8px;padding:8px 12px!important;color:#fff!important;font-weight:600}
 footer .legalline{border-top:1px solid rgba(255,255,255,.12);padding-block:14px!important;display:block!important;font-size:12px;color:#8FA2BF}
 .legal{max-width:820px}
@@ -548,7 +553,7 @@ function art(p, size=160){
 const usd = n => "$"+(n/FX).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
 const priceHtml = p => p.price==null ? `<span class="tbd">Precio por confirmar</span>` : `${soles(p.price)} <span class="pusd">(${usd(p.price)})</span>${p.old?`<s>${soles(p.old)}</s>`:""}`;
 const noBuy = p => p.stock===0 || p.price==null;
-const specLine = p => p.cat==="Laptops" ? [p.cpuf, p.ram+"GB RAM", (p.ssd>=1024?"1TB":p.ssd+"GB")+" SSD"] : p.spec;
+const specLine = p => p.cat==="Laptops" ? [p.cpuf, p.ram!=null&&p.ram+"GB RAM", p.ssd!=null&&(p.ssd>=1024?"1TB":p.ssd+"GB")+" SSD"].filter(Boolean) : p.spec;
 function stockPill(p){ if(p.stock===0) return `<span class="pill warn">Agotado · avísame</span>`; if(p.stock<=3) return `<span class="pill warn">Quedan ${p.stock}</span>`; return `<span class="pill ok">En stock</span>`; }
 
 function card(p){
@@ -754,7 +759,7 @@ function bindGallery(){
 function viewProduct(id){
   const p = byId(id); if(!p&&!P.length) return catMsg(); if(!p) return `<div class="empty">Producto no encontrado. <a href="#catalogo">Volver al catálogo</a></div>`;
   pdpQty = 1;
-  const rows = p.rows ? p.rows : p.cat==="Laptops" ? [["Procesador",p.cpu],["Memoria RAM",p.ram+" GB"],["Almacenamiento",(p.ssd>=1024?"1 TB":p.ssd+" GB")+" SSD NVMe"],["Pantalla",p.scr],["Gráficos",p.gpu],["Sistema operativo",p.os],["Peso",p.w],["Garantía","12 meses DrasTec + fabricante"]]
+  const rows = p.rows ? p.rows : p.cat==="Laptops" ? [["Procesador",p.cpu],["Memoria RAM",p.ram!=null&&p.ram+" GB"],["Almacenamiento",p.ssd!=null&&(p.ssd>=1024?"1 TB":p.ssd+" GB")+" SSD NVMe"],["Pantalla",p.scr],["Gráficos",p.gpu],["Sistema operativo",p.os],["Peso",p.w],["Garantía","12 meses DrasTec + fabricante"]].filter(r=>r[1])
     : [["Marca",p.brand],...p.spec.map((s,i)=>[["Característica principal","Detalle","Compatibilidad"][i],s]),["Garantía","6 meses DrasTec"]];
   const related = P.filter(x=>x.id!==p.id && x.cat===p.cat).slice(0,4);
   return `
@@ -835,7 +840,7 @@ function viewCart(){
   <div class="cartgrid">
     <div style="display:grid;gap:20px;min-width:0">
       <div class="panel"><h2>Productos</h2>
-        ${t.lines.map(({p,q})=>`<div class="line"><div class="thumb">${art(p,60)}</div><div class="info"><strong>${esc(p.name)}</strong><span class="muted mono" style="font-size:12px">${specLine(p).join(" · ")}</span><div style="display:flex;gap:12px;align-items:center;margin-top:6px"><div class="qty"><button data-q="${p.id}" data-d="-1" aria-label="Menos">−</button><span class="tnum">${q}</span><button data-q="${p.id}" data-d="1" aria-label="Más">+</button></div><button class="rm" data-rm="${p.id}">Quitar</button></div></div><strong class="tnum">${soles(p.price*q)}</strong></div>`).join("")}
+        ${t.lines.map(({p,q})=>`<div class="line"><div class="thumb">${art(p,60)}</div><div class="info"><strong>${esc(p.name)}</strong><span class="muted mono" style="font-size:12px">${specLine(p).map(esc).join(" · ")}</span><div style="display:flex;gap:12px;align-items:center;margin-top:6px"><div class="qty"><button data-q="${p.id}" data-d="-1" aria-label="Menos">−</button><span class="tnum">${q}</span><button data-q="${p.id}" data-d="1" aria-label="Más">+</button></div><button class="rm" data-rm="${p.id}">Quitar</button></div></div><strong class="tnum">${soles(p.price*q)}</strong></div>`).join("")}
       </div>
       <form class="panel" id="cform" novalidate>
         <h2>Comprobante de pago</h2>
