@@ -8,6 +8,7 @@ const EMPRESA = "DRASTEC IMPORT S.A.C.", RUC = "20615647480", CORREO = "dxn@dras
 const DIRECCION = "Av. Miramar Mz. N Lote 28, Dpto. 2 Int. 2, Urb. Santa Isabel, Chorrillos, Lima, Perú";
 // Si el script no está dentro de la hoja (proyecto aparte), pon aquí el ID de la hoja (está en su URL).
 const HOJA_ID = "";
+const SITIOS = ["drxnu.github.io", "drastec.com", "www.drastec.com"];
 const MAX_POR_HORA = 30; // freno contra envíos masivos
 const CAMPOS = { nom: 120, doc: 40, dir: 200, tel: 30, mail: 120, apod: 120, bien: 10, monto: 20, ped: 60, desc: 300, tipo: 10, det: 3000, pedido: 1500 };
 const OBLIG = ["nom", "doc", "dir", "tel", "mail", "desc", "det", "pedido"];
@@ -23,6 +24,14 @@ function doPost(e) {
     if (OBLIG.some(k => !c[k]) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.mail)) return json({ ok: false, error: "datos" });
     c.tipo = c.tipo === "Queja" ? "Queja" : "Reclamo";
     c.bien = c.bien === "Servicio" ? "Servicio" : "Producto";
+
+    // Casilla "No soy un robot": la clave secreta va en Configuración del proyecto → Propiedades de la secuencia de comandos → RECAPTCHA_SECRET.
+    const secreto = PropertiesService.getScriptProperties().getProperty("RECAPTCHA_SECRET");
+    if (secreto) {
+      const v = JSON.parse(UrlFetchApp.fetch("https://www.google.com/recaptcha/api/siteverify",
+        { method: "post", payload: { secret: secreto, response: String(d.captcha || "") }, muteHttpExceptions: true }).getContentText());
+      if (!v.success || !SITIOS.includes(v.hostname)) return json({ ok: false, error: "captcha" });
+    }
 
     const cache = CacheService.getScriptCache(), n = Number(cache.get("n") || 0);
     if (n >= MAX_POR_HORA) return json({ ok: false, error: "limite" });
