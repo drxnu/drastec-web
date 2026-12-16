@@ -3,7 +3,7 @@
 <head>
 <script>try{var t=localStorage.getItem("dt-theme");if(t==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://docs.google.com https://*.googleusercontent.com https://*.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://docs.google.com https://script.google.com https://*.googleusercontent.com https://*.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>DRASTEC · Laptops, componentes y soporte técnico en Lima</title>
@@ -1125,6 +1125,8 @@ async function loadSheet(){
   }catch(e){ console.warn("Hoja de productos no disponible",e); catState="error"; render(); }
 }
 
+// Libro de Reclamaciones: URL /exec del Apps Script (google/reclamos-apps-script.gs). Vacía = se envía por correo/WhatsApp del cliente.
+const LR_API="";
 const EMP={razon:"DRASTEC IMPORT S.A.C.",ruc:"20615647480",dir:"Av. Miramar Mz. N Lote 28, Dpto. 2 Int. 2, Urb. Santa Isabel, Chorrillos, Lima, Perú",mail:"dxn@drastec.com",telEmp:"977 511 698",tel:"958 842 548"};
 const UPD="09 de noviembre de 2026";
 const PAGES={
@@ -1190,6 +1192,7 @@ reclamaciones:()=>`<div class="legal"><div class="eyebrow">Legal</div><h1>Libro 
 <label class="opt full"><input type="radio" name="lr-tipo" value="Queja"> <span><b>Queja:</b> disconformidad con la atención, no relacionada con el producto o servicio.</span></label>
 <label class="field full">Detalle<textarea id="lr-det" rows="4" required></textarea></label>
 <label class="field full">Pedido (qué solicitas)<textarea id="lr-pedido" rows="2" required></textarea></label></fieldset>
+<input id="lr-web" name="web" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
 <label class="opt"><input type="checkbox" id="lr-ok"> <span>Declaro que los datos son correctos y acepto la <a href="#privacidad">Política de privacidad</a>.</span></label>
 <p id="lr-err" class="pill warn" hidden style="border-radius:8px;padding:8px 12px"></p>
 <div><button class="btn" id="lr-send">Registrar</button></div>
@@ -1206,12 +1209,23 @@ function bindReclamos(){
     const err=document.getElementById("lr-err");
     if(req.some(id=>!v(id))||!/^\S+@\S+\.\S+$/.test(v("lr-mail"))||!document.getElementById("lr-ok").checked){err.textContent="Completa todos los campos obligatorios, un correo válido y marca la declaración.";err.hidden=false;return;}
     err.hidden=true;
-    const d=new Date(); const num="LR-"+d.getFullYear()+"-"+String(d.getTime()).slice(-6);
     const tipo=document.querySelector('input[name="lr-tipo"]:checked').value, bien=document.querySelector('input[name="lr-bien"]:checked').value;
-    const txt=`HOJA DE RECLAMACIÓN ${num}\nFecha: ${d.toLocaleString("es-PE")}\nProveedor: ${EMP.razon} - RUC ${EMP.ruc}\nDomicilio: ${EMP.dir}\n\n1. CONSUMIDOR\nNombre: ${v("lr-nom")}\nDocumento: ${v("lr-doc")}\nDomicilio: ${v("lr-dir")}\nTeléfono: ${v("lr-tel")}\nCorreo: ${v("lr-mail")}${v("lr-apod")?"\nPadre/madre/apoderado: "+v("lr-apod"):""}\n\n2. BIEN CONTRATADO\nTipo: ${bien}\nMonto: S/ ${v("lr-monto")||"-"}\nPedido/comprobante: ${v("lr-ped")||"-"}\nDescripción: ${v("lr-desc")}\n\n3. DETALLE\nTipo: ${tipo}\nDetalle: ${v("lr-det")}\nPedido: ${v("lr-pedido")}`;
-    const out=document.getElementById("lr-out");
-    out.innerHTML=`<div class="panel" style="margin-top:16px"><h2>Hoja ${num}</h2><p>Para completar el registro, envía tu hoja con el botón de abajo. Guarda una copia: es tu constancia.</p><div class="msgbox">${esc(txt)}</div><div class="buyrow"><a class="btn" href="mailto:${EMP.mail}?cc=${encodeURIComponent(v("lr-mail"))}&subject=${encodeURIComponent("Libro de Reclamaciones "+num)}&body=${encodeURIComponent(txt)}">Enviar por correo</a><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/${WA}?text=${encodeURIComponent(txt)}">Enviar por WhatsApp</a></div></div>`;
-    out.hidden=false; f.hidden=true; out.scrollIntoView({behavior:"smooth"});
+    const hojaTxt=(num,fecha)=>`HOJA DE RECLAMACIÓN ${num}\nFecha: ${fecha}\nProveedor: ${EMP.razon} - RUC ${EMP.ruc}\nDomicilio: ${EMP.dir}\n\n1. CONSUMIDOR\nNombre: ${v("lr-nom")}\nDocumento: ${v("lr-doc")}\nDomicilio: ${v("lr-dir")}\nTeléfono: ${v("lr-tel")}\nCorreo: ${v("lr-mail")}${v("lr-apod")?"\nPadre/madre/apoderado: "+v("lr-apod"):""}\n\n2. BIEN CONTRATADO\nTipo: ${bien}\nMonto: S/ ${v("lr-monto")||"-"}\nPedido/comprobante: ${v("lr-ped")||"-"}\nDescripción: ${v("lr-desc")}\n\n3. DETALLE\nTipo: ${tipo}\nDetalle: ${v("lr-det")}\nPedido: ${v("lr-pedido")}`;
+    const out=document.getElementById("lr-out"), btn=document.getElementById("lr-send");
+    const show=html=>{ out.innerHTML=html; out.hidden=false; f.hidden=true; out.scrollIntoView({behavior:"smooth"}); };
+    // Respaldo: si el envío automático no está listo o falla, el cliente envía la hoja desde su correo o WhatsApp.
+    const manual=()=>{
+      const d=new Date(), num="LR-"+d.getFullYear()+"-"+String(d.getTime()).slice(-6), txt=hojaTxt(num,d.toLocaleString("es-PE"));
+      show(`<div class="panel" style="margin-top:16px"><h2>Hoja ${num}</h2><p>Para completar el registro, envía tu hoja con el botón de abajo. Guarda una copia: es tu constancia.</p><div class="msgbox">${esc(txt)}</div><div class="buyrow"><a class="btn" href="mailto:${EMP.mail}?cc=${encodeURIComponent(v("lr-mail"))}&subject=${encodeURIComponent("Libro de Reclamaciones "+num)}&body=${encodeURIComponent(txt)}">Enviar por correo</a><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/${WA}?text=${encodeURIComponent(txt)}">Enviar por WhatsApp</a></div></div>`);
+    };
+    if(!LR_API) return manual();
+    const data={web:v("lr-web"),nom:v("lr-nom"),doc:v("lr-doc"),dir:v("lr-dir"),tel:v("lr-tel"),mail:v("lr-mail"),apod:v("lr-apod"),bien,monto:v("lr-monto"),ped:v("lr-ped"),desc:v("lr-desc"),tipo,det:v("lr-det"),pedido:v("lr-pedido")};
+    btn.disabled=true; btn.textContent="Registrando…";
+    fetch(LR_API,{method:"POST",body:JSON.stringify(data)}).then(r=>r.json()).then(r=>{
+      if(!r.ok||!/^LR-\d{4}-\d{4,}$/.test(r.num||"")) throw 0;
+      const txt=hojaTxt(r.num,r.fecha||new Date().toLocaleString("es-PE"));
+      show(`<div class="panel" style="margin-top:16px"><h2>Hoja ${esc(r.num)} registrada</h2><p>Recibimos tu ${tipo.toLowerCase()}. Te enviamos una copia a <b>${esc(v("lr-mail"))}</b> (revisa también la carpeta de spam). Te responderemos en un plazo máximo de 15 días hábiles.</p><div class="msgbox">${esc(txt)}</div><div class="buyrow"><button class="btn ghost" type="button" onclick="print()">Imprimir o guardar en PDF</button></div></div>`);
+    }).catch(()=>{ btn.disabled=false; btn.textContent="Registrar"; manual(); });
   };
 }
 
