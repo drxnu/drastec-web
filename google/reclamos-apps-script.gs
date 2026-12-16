@@ -6,6 +6,8 @@
 
 const EMPRESA = "DRASTEC IMPORT S.A.C.", RUC = "20615647480", CORREO = "dxn@drastec.com";
 const DIRECCION = "Av. Miramar Mz. N Lote 28, Dpto. 2 Int. 2, Urb. Santa Isabel, Chorrillos, Lima, Perú";
+// Si el script no está dentro de la hoja (proyecto aparte), pon aquí el ID de la hoja (está en su URL).
+const HOJA_ID = "";
 const MAX_POR_HORA = 30; // freno contra envíos masivos
 const CAMPOS = { nom: 120, doc: 40, dir: 200, tel: 30, mail: 120, apod: 120, bien: 10, monto: 20, ped: 60, desc: 300, tipo: 10, det: 3000, pedido: 1500 };
 const OBLIG = ["nom", "doc", "dir", "tel", "mail", "desc", "det", "pedido"];
@@ -61,7 +63,7 @@ function doPost(e) {
 }
 
 function hoja() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = HOJA_ID ? SpreadsheetApp.openById(HOJA_ID) : SpreadsheetApp.getActiveSpreadsheet();
   const sh = ss.getSheetByName("Reclamos") || ss.insertSheet("Reclamos", 0);
   if (sh.getLastRow() === 0) { sh.appendRow(ENCABEZADO); sh.setFrozenRows(1); sh.getRange(1, 1, 1, ENCABEZADO.length).setFontWeight("bold"); }
   return sh;
