@@ -7,3 +7,4 @@ Web estática (un solo `index.html`) de DRASTEC IMPORT S.A.C., publicada con Git
 - **Pedidos:** se confirman por WhatsApp. Pagos por transferencia o Yape/Plin.
 - **Páginas legales:** Términos, Privacidad, Envíos, Preguntas frecuentes y Libro de Reclamaciones (rutas `#terminos`, `#privacidad`, `#envios`, `#preguntas`, `#reclamaciones`).
 - **Regla Kaizen:** lo simple primero. No dejar en la web datos de ejemplo, versiones de prueba ni archivos sin uso.
+- **Libro de Reclamaciones:** el formulario `#reclamaciones` envía la hoja a un Apps Script de la cuenta dxn@drastec.com (`google/reclamos-apps-script.gs`, URL en `LR_API`). Este le da número correlativo (LR-AAAA-0001), la anota en la hoja privada "Libro de Reclamaciones DrasTec" con la fecha límite de respuesta, y envía la hoja a dxn@drastec.com y una copia al cliente. Si `LR_API` está vacía o falla, el cliente la envía desde su correo o WhatsApp.

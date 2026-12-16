@@ -23,6 +23,8 @@ transferencia o Yape/Plin. Filosofía Kaizen: lo más simple es mejor; no agrega
 8. **Worker de RUC:** solo responde a los orígenes de `ORIGINS`, valida el RUC con regex y no devuelve errores internos.
 9. **Datos personales** (DNI, RUC, dirección, celular) no se guardan en ningún servidor ni en `localStorage`; solo viajan
    en el mensaje de WhatsApp o correo que el cliente envía.
+   Única excepción, porque la ley obliga a guardarlo: el Libro de Reclamaciones (`google/reclamos-apps-script.gs`) anota
+   cada hoja en una hoja de Google privada de la cuenta dxn@drastec.com y la envía por correo a DrasTec y al cliente.
 10. **Cuentas bancarias y Yape** están fijas en `CUENTAS` dentro de `index.html`. Cualquier cambio a esos números se revisa
     con gioia antes de unir: es lo primero que alguien malintencionado querría cambiar.
 
