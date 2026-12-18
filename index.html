@@ -332,17 +332,6 @@ html[data-theme="dark"] .catnav button.on .ic{background:var(--blue)}
   .pbart{inset:-20px -20px -56px 0}
   .pbart img{height:80%}.pbart img.lap{width:70%}
 }
-.pbpaths{margin-top:14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:14px}
-.pbpaths a{position:relative;display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:12px;border:1.5px solid #B8C4D6;background:var(--surface);color:var(--fg);text-decoration:none;transition:border-color .15s,transform 160ms var(--ease-out)}
-.pbpaths b{font-family:"Saira",var(--sans);font-weight:900;font-style:italic;text-transform:uppercase;font-size:20px;letter-spacing:.01em;display:block;line-height:1}
-.pbpaths small{display:block;color:var(--muted);font-size:13px;margin-top:4px}
-.pbpaths img{width:64px;height:48px;object-fit:contain;flex:0 0 auto}
-html[data-theme="dark"] .pbpaths a{border-color:#3A475E}
-@media (hover:hover) and (pointer:fine){.pbpaths a:hover{border-color:var(--blue);transform:translateY(-2px)}}
-@media (max-width:900px){
-  .pbpaths{grid-template-columns:1fr;gap:8px}
-  .pbpaths a{padding:12px 14px}
-}
 /* Anuncio principal: de borde a borde con margen fino y esquinas redondas; en computadora llena la ventana visible (--chrome = alto de cabecera + franja) */
 html,body{overflow-x:clip}
 @media (min-width:901px){
@@ -465,6 +454,14 @@ html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="da
 .slide.intel .ultra{height:min(86%,440px);max-height:440px;width:auto;filter:drop-shadow(0 24px 40px rgba(0,0,0,.6)) drop-shadow(0 0 40px rgba(60,120,255,.35))}
 @media (min-width:901px){.slide.intel .hero-art{position:absolute;right:48px;top:0;bottom:0;height:100%}}
 @media (max-width:900px){.slide.intel .ultra{height:auto;width:100%;max-width:150px}}
+.slide.intel .ultras{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:20px;max-width:560px}
+.slide.intel .ultras a{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(0,199,253,.35);color:#fff;text-decoration:none;transition:border-color .15s,background .15s}
+.slide.intel .ultras b{font-size:20px;font-weight:800;color:#00C7FD;line-height:1.1}
+.slide.intel .ultras span{font-size:13px;color:#B9C7DD}
+.slide.intel .ultras em{font-style:normal;font-weight:700;font-size:15px;margin-top:4px}
+@media (hover:hover) and (pointer:fine){.slide.intel .ultras a:hover{border-color:#00C7FD;background:rgba(0,199,253,.12)}}
+.slide.intel .ultras :is(b,em){white-space:nowrap}
+@media (max-width:900px){.slider .hero.slide.intel{grid-template-columns:1fr}.slide.intel .hero-art{position:absolute;top:14px;right:14px;width:84px}.slide.intel>div:first-child{padding-right:84px}.slide.intel .ultras{margin-right:-84px}.slide.intel .ultras{gap:6px;margin-top:10px}.slide.intel .ultras a{padding:8px}.slide.intel .ultras b{font-size:15px}.slide.intel .ultras span{font-size:11px}.slide.intel .ultras em{font-size:12.5px}}
 </style>
 </head>
 <body>
@@ -592,7 +589,7 @@ const attrsOf=c=>ATTRS[c]||[];
 const sortKey=v=>{v=String(v);if(/^Entrada/.test(v))return 1;if(/^Media/.test(v))return 2;if(/^Alta/.test(v))return 3;const m=v.match(/^(\d+(?:\.\d+)?)\s?(TB|GB)/i);return m?m[1]*(m[2].toUpperCase()==="TB"?1024:1):null;};
 const natSort=(a,b)=>{const x=sortKey(a),y=sortKey(b);return x!=null&&y!=null&&x!==y?x-y:String(a).localeCompare(String(b),"es",{numeric:true});};
 
-/* Letra del logo (Saira) para el slogan y los accesos de la portada */
+/* Letra del logo (Saira) para el slogan de la portada */
 { const l=document.createElement("link"); l.rel="stylesheet"; l.href="https://fonts.googleapis.com/css2?family=Saira:ital,wght@1,900&display=swap"; document.head.appendChild(l); }
 function viewHome(){
   const priced = P.filter(p=>p.price!=null&&p.stock!==0);
@@ -604,6 +601,7 @@ function viewHome(){
         ${s.eye?`<div class="eyebrow">${s.eye}</div>`:""}
         <${s.h1?"h1":"h2"} class="sh" style="margin-top:10px">${s.h}</${s.h1?"h1":"h2"}>
         <p>${s.p}</p>
+        ${s.extra?s.extra():""}
         <div class="ctas">${s.ctas}</div>
       </div>
       <div class="hero-art">${s.art()}</div>
@@ -612,11 +610,6 @@ function viewHome(){
     <button class="sarrow next" data-s="1" aria-label="Anuncio siguiente">›</button>
     <div class="sdots">${SLIDES.map((s,i)=>`<button data-dot="${i}" class="${i===0?"on":""}" aria-label="Ver anuncio ${i+1}"></button>`).join("")}</div>
   </section>
-  <nav class="pbpaths" aria-label="¿Qué buscas?">
-    <a href="#catalogo" data-cat="Laptops"><img src="img/hero/oficina-pc.webp" alt=""><span><b>Oficina</b><small>Laptops y PCs para trabajar</small></span></a>
-    <a href="#catalogo" data-cat="Procesadores"><img src="img/hero/gamer-laptop.webp" alt=""><span><b>Gaming</b><small>PCs a medida y laptops gamer</small></span></a>
-    <a href="#soporte"><img src="img/hero/oficina-laptop.webp" alt=""><span><b>Soporte técnico</b><small>Diagnóstico, mantenimiento y upgrades</small></span></a>
-  </nav>
   <nav class="catstrip" aria-label="Categorías">${[["Laptops","Laptops"],["PCs y equipos","Computadoras"],["Procesadores","Procesadores"],["Placas madre","Placas madre"],["Memorias RAM","Memorias RAM"],["Almacenamiento","Discos sólidos SSD"],["Monitores","Monitores"]].map(([c,l])=>`<a href="#catalogo" data-cat="${c}"><span class="ic">${catIcon(c)}</span>${l}</a>`).join("")}</nav>
   <div class="trust">
     <div><strong>Garantía local</strong><span>12 meses en laptops, atención en Lima</span></div>
@@ -1061,10 +1054,15 @@ const CPU_INTEL="img/cpu-intel.webp";
 const CPU_AMD="img/cpu-amd-foto.webp";
 const CPU_AMD_FLAT="img/cpu-amd.webp";
 const SSD_CRUCIAL="img/ssd-crucial-t700.webp";
+/* Anuncio Intel: un botón por serie Core Ultra 5, 7 y 9 con el más barato que tenga precio y stock en la hoja. */
+function ultraModels(){
+  const bs=[5,7,9].map(n=>P.filter(p=>p.cat==="Procesadores"&&p.price!=null&&p.stock!==0&&new RegExp("Ultra "+n+"\\b","i").test(p.name)).sort((a,b)=>a.price-b.price)[0]).filter(Boolean);
+  return bs.length?`<div class="ultras">${bs.map(p=>`<a href="#producto-${esc(p.id)}"><b>Ultra ${esc((p.name.match(/Ultra (\d)/i)||[])[1]||"")}</b><span>${esc(p.name.replace(/^.*?Ultra \d\s*/i,"").replace(/\s+(LGA\d+|BX\w+).*$/i,"").replace(/\bPLUS\b/,"Plus"))}</span><em>${soles(p.price)}</em></a>`).join("")}</div>`:"";
+}
 /* Anuncios: solo productos con precio. Para agregar uno, copia el de Intel y cambia textos, enlace e imagen. */
 const SLIDES=[
  {cls:"pbs",h1:true,eye:"",h:"Equipos que rinden.<em>Soporte que responde.</em>",p:"Laptops, PCs armadas y componentes originales con garantía local, envío a todo el Perú y técnicos propios en Lima.",bg:"#0B0B0F",acc:"#2563EB",accfg:"#FFFFFF",em:"#3B82F6",ctas:`<a class="btn orange" href="#catalogo">Ver catálogo</a><a class="btn ghost" href="#catalogo" data-cat="Procesadores">Armar mi PC</a>`,art:()=>`<div class="pbart" aria-hidden="true"><img src="img/hero/gamer-pc.webp" alt=""><img class="lap" src="img/hero/oficina-laptop.webp" alt=""></div>`,dur:7000},
- {cls:"intel",eye:"Nuevo · Procesadores Intel",h:"Nuevo <em>Intel Core Ultra 7</em> 270K Plus",p:"24 núcleos hasta 5.5 GHz para gaming, diseño y edición. Combínalo con placas Z890 o B860 y memoria DDR5-6000.",bg:"linear-gradient(115deg,#00285A 40%,#0068B5)",acc:"#00C7FD",accfg:"#00285A",ctas:`<a class="btn orange" href="#producto-cp-01">Ver procesador</a><a class="btn ghost" href="#catalogo" data-kit="Intel">Todos los Intel</a>`,art:()=>`<img class="ultra" src="img/chips3.webp" alt="Procesadores Intel Core Ultra">`},
+ {cls:"intel",eye:"Procesadores Intel",h:"Intel Core Ultra <em>5 · 7 · 9</em>",p:"Elige tu procesador para oficina, gaming, diseño o edición. Combínalo con placas Z890 o B860 y memoria DDR5.",bg:"linear-gradient(115deg,#00285A 40%,#0068B5)",acc:"#00C7FD",accfg:"#00285A",extra:ultraModels,ctas:`<a class="btn ghost" href="#catalogo" data-kit="Intel">Todos los Intel</a>`,art:()=>`<img class="ultra" src="img/chips3.webp" alt="Procesadores Intel Core Ultra">`},
 ];
 let slideTimer, slideIdx=0;
 function showSlide(i){ const ss=[...document.querySelectorAll(".slide")]; if(!ss.length) return; slideIdx=(i+ss.length)%ss.length; ss.forEach((s,j)=>{s.classList.toggle("on",j===slideIdx); s.setAttribute("aria-hidden",String(j!==slideIdx));}); document.querySelectorAll("[data-dot]").forEach((d,j)=>d.classList.toggle("on",j===slideIdx)); }
